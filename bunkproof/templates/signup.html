@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your free BunkProof account</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="center-page">
+<div class="card auth-card">
+  <h1 style="font-size:28px">🎓 BunkProof</h1>
+  <p class="sub">Your free AI study buddy. No ads, no premium — just create an account and you're in forever.</p>
+  {% if error %}<div class="msg err show">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('signup') }}">
+    <label for="name">Your name</label>
+    <input id="name" name="name" required placeholder="e.g. Rahul" autocomplete="name">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required placeholder="you@college.edu" autocomplete="email">
+    <label for="password">Password (min 6 characters)</label>
+    <input id="password" name="password" type="password" minlength="6" required placeholder="Something you'll remember" autocomplete="new-password">
+    <button class="btn" style="width:100%" type="submit">Create account &amp; start</button>
+  </form>
+  <p class="sub" style="margin-top:12px">Already have an account? Same form — enter your email and password to get back in.</p>
+</div>
+</div>
+</body>
+</html>

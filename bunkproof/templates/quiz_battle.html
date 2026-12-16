@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Quiz Battle — BunkProof{% endblock %}
+{% block content %}
+<h1>⚔️ Quiz Battle</h1>
+<p class="sub">Create a battle, share the link with friends, and race up the live leaderboard.</p>
+
+<div class="card">
+  <h2>Create a battle</h2>
+  <label>Battle topic</label>
+  <input id="topic" placeholder="e.g. Harry Potter, Python basics, World capitals">
+  <button class="btn" id="create">Create battle</button>
+</div>
+
+<div class="msg err" id="errBox"></div>
+<div id="result"></div>
+
+<h2>Join a battle</h2>
+<div class="card">
+  <label>Enter a battle code</label>
+  <input id="joinCode" placeholder="e.g. AB12CD" style="text-transform:uppercase">
+  <button class="btn ghost" id="join">Join</button>
+</div>
+
+<script>
+const errBox = document.getElementById('errBox');
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 8000); }
+
+document.getElementById('create').onclick = async () => {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) return showErr('Type a battle topic first 🙂');
+  const btn = document.getElementById('create');
+  btn.disabled = true; btn.textContent = '⏳ Preparing battle…';
+  const r = await fetch('/api/battle/create', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({topic})});
+  const d = await r.json();
+  btn.disabled = false; btn.textContent = 'Create battle';
+  if (!d.ok) return showErr(d.error);
+  const link = location.origin + '/battle/' + d.code;
+  document.getElementById('result').innerHTML = `
+    <div class="card">
+      <h2>Battle <span class="badge">${d.code}</span> is live! 🔥</h2>
+      <p class="sub">Share this link — friends play from their phones:</p>
+      <p><code class="share-link" id="shareLink">${link}</code></p>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn small" onclick="navigator.clipboard.writeText('${link}').then(()=>this.textContent='Copied ✅')">📋 Copy link</button>
+        <a class="btn small ghost" href="/battle/${d.code}" target="_blank">▶️ Play now</a>
+        <a class="btn small ghost" href="/battle/${d.code}" onclick="this.href += ''">📊 Leaderboard</a>
+      </div>
+    </div>`;
+};
+document.getElementById('join').onclick = () => {
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if (!code) return showErr('Type the battle code from your friend 🙂');
+  location.href = '/battle/' + code;
+};
+</script>
+{% endblock %}

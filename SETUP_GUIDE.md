@@ -26,13 +26,13 @@ Everything below uses **free** plans: GitHub, Render, Supabase, Groq.
 2. Pick a name like `bunkproof`, save the database password somewhere.
 3. Open **SQL Editor → New query**, paste the entire contents of `schema.sql`, click **Run**. All 13 tables are created.
 4. Go to **Settings → API** and copy two values:
-   - **Project URL** → this is `SUPABASE_URL`
-   - **service_role secret key** → this is `SUPABASE_KEY` (keep it secret — it bypasses RLS, only the server uses it)
+   - **Project URL** → this is `https://eyrxshkqjjmmirorlpgi.supabase.co`
+   - **service_role secret key** → this is `YOUR_SUPABASE_SERVICE_ROLE_KEY` (keep it secret — it bypasses RLS, only the server uses it)
 
 ## Step 3 — Groq API key (free, ~2 min) — **you must do this**
 
 1. Go to console.groq.com → sign up free (no card).
-2. **API Keys → Create API Key** → copy the `gsk_...` key. This is `GROQ_API_KEY`.
+2. **API Keys → Create API Key** → copy the `gsk_...` key. This is `YOUR_GROQ_API_KEY`.
 
 ## Step 4 — Deploy on Render (free, ~10 min) — **you must add the keys here**
 
@@ -83,7 +83,7 @@ cd bunkproof && python3 test_app.py
 
 ## 🛟 Troubleshooting
 
-- **"Database is not configured yet"** → `SUPABASE_URL` / `SUPABASE_KEY` missing or wrong in Render.
-- **"AI is not configured yet"** → `GROQ_API_KEY` missing in Render.
+- **"Database is not configured yet"** → `https://eyrxshkqjjmmirorlpgi.supabase.co` / `YOUR_SUPABASE_SERVICE_ROLE_KEY` missing or wrong in Render.
+- **"AI is not configured yet"** → `YOUR_GROQ_API_KEY` missing in Render.
 - **Tables error (404/PGRST205)** → you didn't run `schema.sql` in Supabase, or you ran it in the wrong project.
 - **Build fails** → check that `requirements.txt`, `Procfile`, `render.yaml`, `app.py` are all in the repo root.

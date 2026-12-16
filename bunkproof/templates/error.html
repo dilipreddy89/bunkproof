@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ message }} — BunkProof{% endblock %}
+{% block content %}
+<div class="card" style="text-align:center;margin-top:40px">
+  <div style="font-size:48px">😅</div>
+  <h1>{{ message }}</h1>
+  <a class="btn" href="{{ url_for('home') }}">Back to home</a>
+</div>
+{% endblock %}

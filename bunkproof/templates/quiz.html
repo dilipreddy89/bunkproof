@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Quiz me — BunkProof{% endblock %}
+{% block content %}
+<h1>🧠 Quiz me</h1>
+<p class="sub">Type any topic, get instant MCQs. Your mistakes feed the Weak Topic Map 🗺️</p>
+
+<div class="card">
+  <label>Topic / subject</label>
+  <input id="topic" placeholder="e.g. Operating Systems — CPU scheduling">
+  <div class="pill-row">
+    <span class="pill" onclick="setCount(this)">5 questions</span>
+    <span class="pill active" onclick="setCount(this)">8 questions</span>
+    <span class="pill" onclick="setCount(this)">10 questions</span>
+  </div>
+  <button class="btn" id="go">Generate quiz</button>
+</div>
+
+<div class="msg err" id="errBox"></div>
+<div id="quizArea"></div>
+
+<script>
+let count = 8, questions = [], picks = [];
+const errBox = document.getElementById('errBox'), quizArea = document.getElementById('quizArea');
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 6000); }
+function setCount(el){ document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active')); el.classList.add('active'); count = parseInt(el.textContent); }
+
+document.getElementById('go').onclick = async () => {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) return showErr('Type a subject or topic first 🙂');
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = '⏳ Making quiz…';
+  const r = await fetch('/api/quiz/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({topic, count})});
+  const d = await r.json();
+  btn.disabled = false; btn.textContent = 'Generate quiz';
+  if (!d.ok) return showErr(d.error);
+  questions = d.questions; picks = new Array(questions.length).fill(null);
+  render();
+};
+
+function render(){
+  quizArea.innerHTML = '';
+  questions.forEach((q, i) => {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<strong>Q${i+1}. ${q.q}</strong><div class="opts" style="margin-top:10px"></div>`;
+    const opts = card.querySelector('.opts');
+    q.options.forEach((o, j) => {
+      const b = document.createElement('button');
+      b.className = 'quiz-opt'; b.textContent = o;
+      b.onclick = () => {
+        if (picks[i] !== null) return;
+        picks[i] = j; b.classList.add('sel');
+        [...opts.children].forEach(c => c.classList.remove('sel'));
+        b.classList.add('sel');
+        checkDone();
+      };
+      opts.appendChild(b);
+    });
+    quizArea.appendChild(card);
+  });
+  const sub = document.createElement('button');
+  sub.className = 'btn'; sub.textContent = 'Submit answers'; sub.style.display = 'none';
+  sub.id = 'submitBtn'; sub.onclick = submit;
+  quizArea.appendChild(sub);
+}
+
+function checkDone(){
+  if (picks.every(p => p !== null)) document.getElementById('submitBtn').style.display = 'inline-block';
+}
+
+async function submit(){
+  const r = await fetch('/api/quiz/submit', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({questions, picks, topic: document.getElementById('topic').value.trim()})});
+  const d = await r.json();
+  if (!d.ok) return showErr(d.error);
+  questions.forEach((q, i) => {
+    const opts = quizArea.children[i].querySelectorAll('.quiz-opt');
+    opts[q.answer_index].classList.add('right');
+    if (picks[i] !== q.answer_index && picks[i] !== null) opts[picks[i]].classList.add('wrong');
+  });
+  document.getElementById('submitBtn').style.display = 'none';
+  const res = document.createElement('div'); res.className = 'card';
+  res.innerHTML = `<h2>You scored ${d.score}/${d.total} 🎯</h2>
+    <p class="sub">${d.score === d.total ? 'Perfect! 🏆' : 'Mistakes logged — check your <a href="/weak-topics" style="color:var(--accent2)">Weak Topic Map</a> 🗺️'}</p>
+    <button class="btn ghost" onclick="location.reload()">New quiz</button>`;
+  quizArea.appendChild(res);
+}
+</script>
+{% endblock %}

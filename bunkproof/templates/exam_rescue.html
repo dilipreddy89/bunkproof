@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Exam Rescue — BunkProof{% endblock %}
+{% block content %}
+<h1>🚑 Exam Rescue</h1>
+<p class="sub">Exam date + syllabus → a realistic day-by-day plan so you don't panic-cram.</p>
+
+<div class="card">
+  <label>Exam date</label>
+  <input type="date" id="examDate">
+  <label>Syllabus (paste all topics)</label>
+  <textarea id="syllabus" placeholder="Unit 1: ...&#10;Unit 2: ...&#10;etc."></textarea>
+  <button class="btn" id="go">Rescue me 🚑</button>
+</div>
+
+<div class="msg err" id="errBox"></div>
+<div id="planArea"></div>
+
+{% if plans %}
+<h2>Previous plans</h2>
+{% for p in plans %}
+<div class="card">
+  <strong>Exam on {{ p.exam_date }}</strong>
+  <details style="margin-top:6px">
+    <summary style="cursor:pointer;color:var(--accent2);font-size:13px">View plan</summary>
+    <div style="margin-top:8px" id="old-{{ p.id }}"></div>
+  </details>
+</div>
+<script>
+document.getElementById('old-{{ p.id }}').innerHTML = planTable({{ p.plan|tojson }});
+</script>
+{% endfor %}
+{% endif %}
+
+<script>
+const errBox = document.getElementById('errBox');
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 8000); }
+
+function planTable(data){
+  if (!data || !data.plan) return '<p class="sub">Plan data unreadable 😅</p>';
+  let html = `<p class="sub">${data.days_left ?? ''} days to cover everything:</p><table><tr><th>Day</th><th>Date</th><th>Focus</th><th>Hours</th></tr>`;
+  (data.plan||[]).forEach(d => {
+    html += `<tr><td>Day ${d.day}</td><td>${d.date||''}</td><td><strong>${d.focus||''}</strong><br><span style="color:var(--muted);font-size:12px">${(d.tasks||[]).join(' · ')}</span></td><td>${d.hours||''}h</td></tr>`;
+  });
+  return html + '</table>';
+}
+
+document.getElementById('go').onclick = async () => {
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = '⏳ Building your rescue plan…';
+  const r = await fetch('/api/exam-rescue', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({exam_date: document.getElementById('examDate').value, syllabus: document.getElementById('syllabus').value})});
+  const d = await r.json();
+  btn.disabled = false; btn.textContent = 'Rescue me 🚑';
+  if (!d.ok) return showErr(d.error);
+  document.getElementById('planArea').innerHTML = '<div class="card">' + planTable(d.plan) +
+    '<button class="btn ghost small" onclick="window.print()">🖨️ Print plan</button></div>';
+};
+</script>
+{% endblock %}

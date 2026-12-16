@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Flowchart maker — BunkProof{% endblock %}
+{% block content %}
+<h1>🔀 Flowchart maker</h1>
+<p class="sub">Describe a process in plain English → get a clean diagram. Download it as an SVG.</p>
+
+<div class="card">
+  <label>Describe your flow</label>
+  <textarea id="desc" placeholder="e.g. Student submits assignment, teacher checks for plagiarism, if copied the student resubmits, else it gets graded…"></textarea>
+  <button class="btn" id="go">Make flowchart</button>
+</div>
+
+<div class="msg err" id="errBox"></div>
+<div id="out"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+mermaid.initialize({ startOnLoad: false, theme: 'default' });
+const errBox = document.getElementById('errBox');
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 8000); }
+
+let lastSvg = '';
+document.getElementById('go').onclick = async () => {
+  const desc = document.getElementById('desc').value.trim();
+  if (!desc) return showErr('Describe your process first 🙂');
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = '⏳ Drawing…';
+  const r = await fetch('/api/flowchart', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({description: desc})});
+  const d = await r.json();
+  btn.disabled = false; btn.textContent = 'Make flowchart';
+  if (!d.ok) return showErr(d.error);
+  try {
+    const { svg } = await mermaid.render('m' + Date.now(), d.mermaid);
+    lastSvg = svg;
+    document.getElementById('out').innerHTML = `<div class="card"><div class="mermaid">${svg}</div>
+      <div class="btn-row" style="margin-top:10px">
+        <a class="btn small" id="dl" download="flowchart.svg">⬇️ Download SVG</a>
+      </div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent2);font-size:13px">Mermaid code</summary>
+      <div class="code" style="margin-top:8px">${d.mermaid.replace(/</g,'&lt;')}</div></details></div>`;
+    document.getElementById('dl').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  } catch (e) {
+    showErr("The AI's diagram code had an issue 😅 try rephrasing and run again.");
+  }
+};
+</script>
+{% endblock %}

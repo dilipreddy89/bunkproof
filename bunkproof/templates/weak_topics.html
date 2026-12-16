@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Weak Topic Map — BunkProof{% endblock %}
+{% block content %}
+<h1>🗺️ Weak Topic Map</h1>
+<p class="sub">Every quiz mistake and win is logged. Green = strong, yellow = shaky, red = revise NOW.</p>
+
+{% if topics %}
+<div class="grid">
+{% for t in topics %}
+  <div class="card">
+    <span class="tag {{ t.color }}">{{ t.pct }}% correct</span>
+    <h2 style="margin-top:8px">{{ t.topic }}</h2>
+    <p class="sub">✅ {{ t.right }} right · ❌ {{ t.wrong }} wrong</p>
+    {% if t.color == 'red' %}<p class="sub" style="color:var(--bad)">🚨 Revisit this before the exam.</p>
+    {% elif t.color == 'yellow' %}<p class="sub" style="color:var(--warn)">🤔 Almost there — a quick revision helps.</p>
+    {% else %}<p class="sub" style="color:var(--good)">💪 You own this topic.</p>{% endif %}
+  </div>
+{% endfor %}
+</div>
+<div class="card">
+  <p class="sub">Want to fix a red topic? <a href="{{ url_for('quiz_page') }}" style="color:var(--accent2)">Take another quiz</a> — every attempt updates this map.</p>
+</div>
+{% else %}
+<div class="card">
+  <p class="sub">No quiz history yet. Take a <a href="{{ url_for('quiz_page') }}" style="color:var(--accent2)">quiz</a> and your map will appear here 🧠</p>
+</div>
+{% endif %}
+{% endblock %}

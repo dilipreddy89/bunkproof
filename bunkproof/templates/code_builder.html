@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Code Builder — BunkProof{% endblock %}
+{% block content %}
+<h1>👨‍💻 Code Builder</h1>
+<p class="sub">Describe a project → get all the files with a README → download as a zip.</p>
+
+<div class="card">
+  <label>Describe your project</label>
+  <textarea id="desc" placeholder="e.g. A Python to-do list app that saves tasks to a JSON file, with add/complete/delete commands in the terminal"></textarea>
+  <button class="btn" id="go">Build it 🛠️</button>
+</div>
+
+<div class="msg err" id="errBox"></div>
+<div id="out"></div>
+
+<script>
+const errBox = document.getElementById('errBox');
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 8000); }
+
+let files = [], name = 'project';
+document.getElementById('go').onclick = async () => {
+  const desc = document.getElementById('desc').value.trim();
+  if (!desc) return showErr('Describe your project first 🙂');
+  const btn = document.getElementById('go');
+  btn.disabled = true; btn.textContent = '⏳ Building project…';
+  const r = await fetch('/api/code-builder', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({description: desc})});
+  const d = await r.json();
+  btn.disabled = false; btn.textContent = 'Build it 🛠️';
+  if (!d.ok) return showErr(d.error);
+  files = d.files; name = d.name;
+  document.getElementById('out').innerHTML = `
+    <div class="card">
+      <h2>📦 ${name} — ${files.length} files</h2>
+      <div class="btn-row" style="margin:10px 0">
+        <button class="btn" onclick="downloadZip()">⬇️ Download project.zip</button>
+      </div>
+      ${files.map((f, i) => `
+        <details style="margin-bottom:10px">
+          <summary style="cursor:pointer;color:var(--accent2)">${f.path}</summary>
+          <div class="code" style="margin-top:8px">${(f.content||'').replace(/</g,'&lt;')}</div>
+        </details>`).join('')}
+    </div>`;
+};
+
+async function downloadZip(){
+  const r = await fetch('/api/code-builder/download', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, files})});
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name + '.zip';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+{% endblock %}

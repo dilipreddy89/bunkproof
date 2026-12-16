@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Can I bunk? — BunkProof{% endblock %}
+{% block content %}
+<h1>🛌 Can I bunk?</h1>
+<p class="sub">The age-old question, answered with math. Default target is 75% — change it to your college's rule.</p>
+
+<div class="card">
+  <label>Classes attended so far</label>
+  <input type="number" id="attended" min="0" placeholder="e.g. 43" inputmode="numeric">
+  <label>Total classes held so far</label>
+  <input type="number" id="held" min="0" placeholder="e.g. 50" inputmode="numeric">
+  <label>Required attendance %</label>
+  <input type="number" id="needed" value="75" min="1" max="100" inputmode="numeric">
+  <button class="btn" id="go">Should I bunk? 🤔</button>
+</div>
+
+<div class="msg err" id="errBox"></div>
+<div id="verdict"></div>
+
+<script>
+const errBox = document.getElementById('errBox');
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 8000); }
+
+document.getElementById('go').onclick = async () => {
+  const body = {attended: document.getElementById('attended').value, held: document.getElementById('held').value,
+                needed: document.getElementById('needed').value};
+  const r = await fetch('/api/bunk', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json();
+  if (!d.ok) return showErr(d.error);
+  const color = d.verdict === 'yes' ? 'var(--good)' : 'var(--bad)';
+  document.getElementById('verdict').innerHTML = `
+    <div class="card" style="border:2px solid ${color}">
+      <h1 style="color:${color}">${d.verdict === 'yes' ? '😴 YES, bunk it' : '📢 NO, go to class'}</h1>
+      <div class="progress" style="margin:12px 0"><div style="width:${Math.min(d.pct,100)}%;background:${color}"></div></div>
+      <p style="font-size:16px">${d.message}</p>
+      <p class="sub" style="margin-top:8px">Current attendance: ${d.pct}%</p>
+    </div>`;
+};
+</script>
+{% endblock %}

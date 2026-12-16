@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}BunkProof{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if user %}
+<nav class="nav">
+  <a class="brand" href="{{ url_for('home') }}">🎓 BunkProof</a>
+  <div class="nav-links">
+    <span class="ai-pill" id="aiLeft" title="AI answers left today">⚡ {{ ai_left }} left today</span>
+    <a href="{{ url_for('logout') }}" class="btn small ghost">Sign out</a>
+  </div>
+</nav>
+{% endif %}
+<main class="container">
+{% if db_error %}
+<div class="msg err show" style="margin-top:12px">
+  😅 Can't reach the database right now. Your data is safe — try refreshing in a minute.
+</div>
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">BunkProof — 100% free for students. No ads. No premium. Ever.</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
