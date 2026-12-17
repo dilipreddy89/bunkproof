@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bpGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8b7bff"/>
+      <stop offset="0.55" stop-color="#5b6cff"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <radialGradient id="bpShine" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(18 12) rotate(48) scale(48)">
+      <stop stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#bpGrad)"/>
+  <rect width="64" height="64" rx="18" fill="url(#bpShine)"/>
+  <path d="M32 14 10.5 24.2 32 34.4l21.5-10.2L32 14Z" fill="#ffffff"/>
+  <path d="M18.5 29.6v10.6c0 4.5 6 8.1 13.5 8.1s13.5-3.6 13.5-8.1V29.6L32 37.2 18.5 29.6Z" fill="#ffffff" fill-opacity="0.82"/>
+  <path d="M27.2 39.2l3.5 3.5 7.1-7.4" stroke="#2b2a6b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49.5" cy="16.5" r="2.6" fill="#ffffff" fill-opacity="0.9"/>
+</svg>

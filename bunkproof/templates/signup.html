@@ -4,25 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Create your free BunkProof account</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-<div class="center-page">
-<div class="card auth-card">
-  <h1 style="font-size:28px">🎓 BunkProof</h1>
-  <p class="sub">Your free AI study buddy. No ads, no premium — just create an account and you're in forever.</p>
-  {% if error %}<div class="msg err show">{{ error }}</div>{% endif %}
-  <form method="post" action="{{ url_for('signup') }}">
-    <label for="name">Your name</label>
-    <input id="name" name="name" required placeholder="e.g. Rahul" autocomplete="name">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" required placeholder="you@college.edu" autocomplete="email">
-    <label for="password">Password (min 6 characters)</label>
-    <input id="password" name="password" type="password" minlength="6" required placeholder="Something you'll remember" autocomplete="new-password">
-    <button class="btn" style="width:100%" type="submit">Create account &amp; start</button>
-  </form>
-  <p class="sub" style="margin-top:12px">Already have an account? Same form — enter your email and password to get back in.</p>
-</div>
+<body class="auth-body">
+<div class="auth-split">
+  <section class="auth-hero">
+    <a class="brand brand-lg" href="{{ url_for('signup') }}">
+      <img class="brand-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="BunkProof logo">
+      <span class="brand-text">Bunk<em>Proof</em></span>
+    </a>
+    <h1>Study smart.<br>Bunk <em>proof</em>.</h1>
+    <p class="auth-tag">Your free AI study buddy for college. No ads. No premium. Ever.</p>
+    <ul class="auth-points">
+      <li><span>💬</span> Ask doubts, upload PDFs</li>
+      <li><span>🧠</span> Instant quizzes and flashcards</li>
+      <li><span>🚑</span> Exam Rescue daily plans</li>
+      <li><span>🛌</span> “Can I bunk?” attendance math</li>
+    </ul>
+  </section>
+
+  <section class="auth-panel">
+    <div class="card auth-card">
+      <h2>Create your account</h2>
+      <p class="sub">It takes 10 seconds. Your account stays forever.</p>
+      {% if error %}<div class="msg err show">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ url_for('signup') }}">
+        <label for="name">Your name</label>
+        <input id="name" name="name" required placeholder="e.g. Rahul" autocomplete="name">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" required placeholder="you@college.edu" autocomplete="email">
+        <label for="password">Password (min 6 characters)</label>
+        <input id="password" name="password" type="password" minlength="6" required placeholder="Something you'll remember" autocomplete="new-password">
+        <button class="btn block" type="submit">Create account &amp; start</button>
+      </form>
+      <p class="sub center" style="margin-top:14px">Already have an account? Enter your email and password above to sign back in.</p>
+    </div>
+  </section>
 </div>
 </body>
 </html>

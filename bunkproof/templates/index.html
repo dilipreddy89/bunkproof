@@ -1,10 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Home — BunkProof{% endblock %}
 {% block content %}
-<h1>Hey {{ user.name }} 👋</h1>
-<p class="sub">Pick a tool. Everything here is free, forever.</p>
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-eyebrow">✨ Your AI study workspace</span>
+    <h1>Hey {{ user.name }} 👋</h1>
+    <p class="sub">Pick a tool. Everything here is free, forever.</p>
+  </div>
+  <img class="hero-mark" src="{{ url_for('static', filename='logo.svg') }}" alt="BunkProof logo">
+</section>
 
-<div class="grid">
+<div class="grid tiles">
   <a class="tile" href="/#ask"><span class="emoji">💬</span><div class="name">Ask a doubt</div><div class="desc">Chat with AI, upload PDFs</div></a>
   <a class="tile" href="{{ url_for('notes_page') }}"><span class="emoji">📒</span><div class="name">Notes</div><div class="desc">Save & summarize</div></a>
   <a class="tile" href="{{ url_for('quiz_page') }}"><span class="emoji">🧠</span><div class="name">Quiz me</div><div class="desc">Any topic, instant</div></a>
