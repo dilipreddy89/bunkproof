@@ -129,7 +129,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.logger.exception("Unhandled error on %s", request.path)
         message = "Something went wrong on our side. Please try again."
         if request.path.startswith("/api/"):
-            return jsonify(error=message, code="server"), 500
+            return jsonify(error=message, code="server", detail=str(error)[:300]), 500
         return render_template("error.html", message=message), 500
 
     from .routes.attendance import attendance_bp
