@@ -25,6 +25,15 @@ from db import db
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB uploads
+
+@app.after_request
+def _no_cache(resp):
+    # Keep browsers from showing a stale page after a new deploy.
+    if resp.mimetype in ("text/html", "application/json"):
+        resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+        resp.headers["Expires"] = "0"
+    return resp
 app.secret_key = os.environ.get("SESSION_SECRET", os.urandom(32).hex())
 
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
