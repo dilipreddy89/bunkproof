@@ -14,12 +14,16 @@ class Supabase:
         return bool(self.url and self.key)
 
     def _headers(self):
-        return {
+        h = {
             "apikey": self.key,
-            "Authorization": f"Bearer {self.key}",
             "Content-Type": "application/json",
             "Prefer": "return=representation",
         }
+        # Legacy anon/service_role keys are JWTs and also work on Authorization.
+        # New sb_publishable_/sb_secret_ keys are NOT JWTs: send them on apikey only.
+        if not self.key.startswith(("sb_secret_", "sb_publishable_")):
+            h["Authorization"] = f"Bearer {self.key}"
+        return h
 
     def _url(self, table, params=None):
         base = f"{self.url}/rest/v1/{table}"
