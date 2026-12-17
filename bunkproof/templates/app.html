@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F4F5F7">
+  <meta name="description" content="BunkProof is your student study hub: doubts, notes, quizzes, exam plans, viva practice, attendance calculator and more.">
+  <title>BunkProof — Study smart. Bunk safe.</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <a class="rail-logo" href="#home" title="BunkProof">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="BunkProof">
+      </a>
+      <nav class="rail-nav">
+        <button class="nav-item" data-view="home" type="button" title="Home"><span class="nav-ico" aria-hidden="true">🏠</span></button>
+        <button class="nav-item" data-view="doubts" type="button" title="Ask a doubt"><span class="nav-ico" aria-hidden="true">💬</span></button>
+        <button class="nav-item" data-view="notes" type="button" title="Notes"><span class="nav-ico" aria-hidden="true">📝</span></button>
+        <button class="nav-item" data-view="flashcards" type="button" title="Flashcards"><span class="nav-ico" aria-hidden="true">🃏</span></button>
+        <button class="nav-item" data-view="quizzes" type="button" title="Quiz me"><span class="nav-ico" aria-hidden="true">❓</span></button>
+        <button class="nav-item" data-view="exam-rescue" type="button" title="Exam Rescue"><span class="nav-ico" aria-hidden="true">🚨</span></button>
+        <button class="nav-item" data-view="viva" type="button" title="Viva Simulator"><span class="nav-ico" aria-hidden="true">🎓</span></button>
+        <button class="nav-item" data-view="weak-topics" type="button" title="Weak Topic Map"><span class="nav-ico" aria-hidden="true">🗺️</span></button>
+        <button class="nav-item" data-view="battle" type="button" title="Quiz Battle"><span class="nav-ico" aria-hidden="true">⚔️</span></button>
+        <button class="nav-item" data-view="flowcharts" type="button" title="Flowchart maker"><span class="nav-ico" aria-hidden="true">🧩</span></button>
+        <button class="nav-item" data-view="code-builder" type="button" title="Code Builder"><span class="nav-ico" aria-hidden="true">🛠️</span></button>
+        <button class="nav-item" data-view="attendance" type="button" title="Can I bunk?"><span class="nav-ico" aria-hidden="true">📊</span></button>
+        <button class="nav-item" data-view="planner" type="button" title="Focus"><span class="nav-ico" aria-hidden="true">🍅</span></button>
+      </nav>
+      <button id="logout-btn" class="rail-logout" type="button" title="Sign out" aria-label="Sign out">⎋</button>
+    </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button id="menu-btn" class="icon-btn menu-btn" type="button" aria-label="Open menu">☰</button>
+        <a class="topbar-brand" href="#home">
+          <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="BunkProof">
+          <strong>BunkProof</strong>
+        </a>
+        <div class="topbar-right">
+          <div class="quick-ask">
+            <input id="quick-ask-input" type="text" placeholder="Ask anything or search tools..." aria-label="Ask anything or search tools">
+            <button id="quick-ask-btn" class="quick-ask-btn" type="button" aria-label="Ask">→</button>
+          </div>
+          <div class="profile-pill">
+            <span class="avatar avatar-sm" aria-hidden="true">{{ user.name[0]|upper }}</span>
+            <span class="profile-name">{{ user.name }}</span>
+          </div>
+        </div>
+      </header>
+      <h1 id="topbar-title" class="topbar-title" hidden></h1>
+      <main id="main" class="content" tabindex="-1">
+        <div class="loading-box"><span class="spinner"></span> Loading BunkProof…</div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.BUNKPROOF = {
+      user: {{ user|tojson }},
+      csrf_token: {{ csrf_token|tojson }},
+      initial_battle_code: {{ initial_battle_code|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/tools.js') }}" defer></script>
+</body>
+</html>

@@ -3,19 +3,24 @@ services:
     name: bunkproof
     runtime: python
     plan: free
-    rootDir: bunkproof
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120 app:app
+    healthCheckPath: /healthz
+    autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
-        value: "3.11.9"
-      - key: GROQ_API_KEY
-        sync: false
+        value: "3.12.8"
+      - key: SECRET_KEY
+        generateValue: true
       - key: SUPABASE_URL
         sync: false
-      - key: SUPABASE_KEY
+      - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: SESSION_SECRET
-        generateValue: true
-      - key: DAILY_AI_LIMIT
-        value: "500"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.1-8b-instant
+      - key: AI_DAILY_LIMIT
+        value: "25"
+      - key: SESSION_COOKIE_SECURE
+        value: "1"

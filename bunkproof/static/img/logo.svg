@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BunkProof logo">
+  <!-- open book -->
+  <g fill="none" stroke="#5B8C3E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 46 C8 40, 16 38, 32 40 L32 56 C16 54, 8 56, 8 50 Z" fill="#5B8C3E" fill-opacity="0.12"/>
+    <path d="M56 46 C56 40, 48 38, 32 40 L32 56 C48 54, 56 56, 56 50 Z" fill="#5B8C3E" fill-opacity="0.12"/>
+    <path d="M32 40 L32 56"/>
+    <path d="M12 44 C16 42, 22 42, 28 43"/>
+    <path d="M52 44 C48 42, 42 42, 36 43"/>
+  </g>
+  <!-- graduation cap (mortarboard) -->
+  <g fill="#0B5394">
+    <polygon points="32,6 58,18 32,30 6,18" />
+    <rect x="26" y="18" width="12" height="8" rx="1.5" />
+  </g>
+  <!-- tassel -->
+  <g fill="none" stroke="#0B5394" stroke-width="2" stroke-linecap="round">
+    <line x1="58" y1="18" x2="58" y2="30" />
+    <circle cx="58" cy="32" r="2.6" fill="#0B5394" stroke="none" />
+  </g>
+</svg>

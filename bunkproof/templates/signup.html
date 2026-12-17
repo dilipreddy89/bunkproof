@@ -1,49 +1,68 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create your free BunkProof account</title>
-<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F4F5F7">
+  <meta name="description" content="BunkProof is your student study hub: doubts, notes, quizzes, exam plans, viva practice, attendance calculator and more.">
+  <title>Create your BunkProof account</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
-<body class="auth-body">
-<div class="auth-split">
-  <section class="auth-hero">
-    <a class="brand brand-lg" href="{{ url_for('signup') }}">
-      <img class="brand-logo" src="{{ url_for('static', filename='logo.svg') }}" alt="BunkProof logo">
-      <span class="brand-text">Bunk<em>Proof</em></span>
-    </a>
-    <h1>Study smart.<br>Bunk <em>proof</em>.</h1>
-    <p class="auth-tag">Your AI study buddy for college.</p>
-    <ul class="auth-points">
-      <li><span>💬</span> Ask doubts, upload PDFs</li>
-      <li><span>🧠</span> Instant quizzes and flashcards</li>
-      <li><span>🚑</span> Exam Rescue daily plans</li>
-      <li><span>🛌</span> “Can I bunk?” attendance math</li>
-    </ul>
-  </section>
+<body class="signup-body">
+  <main class="signup-wrap">
+    <section class="signup-hero">
+      <a class="brand brand-light" href="/">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="BunkProof" class="brand-logo-img">
+        <span><strong>BunkProof</strong></span>
+      </a>
+      <h1>Everything you need to study, in one place.</h1>
+      <p class="hero-text">Ask doubts, make notes, practice quizzes, plan for exams and check if you can bunk. Built for students.</p>
+      <ul class="feature-list">
+        <li><span>💬</span> Doubt chat with PDF support</li>
+        <li><span>📝</span> Notes, flashcards and quizzes</li>
+        <li><span>🚨</span> Exam Rescue daily study plans</li>
+        <li><span>⚔️</span> Quiz Battles with a live leaderboard</li>
+        <li><span>🎓</span> Strict Viva Simulator with scores</li>
+        <li><span>🗺️</span> Weak Topic Map from your mistakes</li>
+        <li><span>🧩</span> Flowchart maker and Code Builder</li>
+        <li><span>📊</span> "Can I bunk?" attendance calculator</li>
+      </ul>
+    </section>
 
-  <section class="auth-panel">
-    <div class="card auth-card">
+    <section class="signup-card card">
+      {% if join_code %}
+      <div class="join-banner">⚔️ You were invited to a Quiz Battle. Create an account to join battle <strong>{{ join_code }}</strong>.</div>
+      {% endif %}
       <h2>Create your account</h2>
-      <p class="sub">It takes 10 seconds. Your account stays forever.</p>
-      {% if error %}<div class="msg err show">{{ error }}</div>{% endif %}
-      <form method="post" action="{{ url_for('signup') }}">
-        <label for="name">Your name</label>
-        <input id="name" name="name" required placeholder="e.g. Rahul" autocomplete="name">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" required placeholder="you@college.edu" autocomplete="email">
-        <label for="password">Password (min 6 characters)</label>
-        <input id="password" name="password" type="password" minlength="6" required placeholder="Something you'll remember" autocomplete="new-password">
-        <button class="btn block" type="submit">Create account &amp; start</button>
+      <p class="muted">Create it once. BunkProof keeps you signed in on this device.</p>
+      <form id="signup-form" novalidate>
+        <input type="hidden" id="signup-next" value="{{ next_url }}">
+        <div class="field">
+          <label for="signup-name">Your name</label>
+          <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Asha" required>
+        </div>
+        <div class="field">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required>
+          <p class="hint">Use 8 or more characters. Your password is stored only as a secure hash.</p>
+        </div>
+        <div id="signup-error" class="form-error" role="alert" hidden></div>
+        <button id="signup-submit" type="submit" class="btn btn-primary btn-block">Create account and continue</button>
       </form>
-      <p class="sub center" style="margin-top:14px">Already have an account? Enter your email and password above to sign back in.</p>
-    </div>
-  </section>
-</div>
+      <p class="signup-foot">Already have an account? Open BunkProof on the same browser where you created it. There is no separate login page.</p>
+    </section>
+  </main>
+  <script>
+    window.BUNKPROOF = {
+      csrf_token: {{ csrf_token|tojson }},
+      next_url: {{ next_url|tojson }},
+      join_code: {{ join_code|tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/signup.js') }}" defer></script>
 </body>
 </html>
