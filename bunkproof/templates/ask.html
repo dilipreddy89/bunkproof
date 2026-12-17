@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Ask a doubt — BunkProof{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>💬 Ask a doubt</h1>
+    <p class="sub">Type a question or attach a PDF. The AI answers in simple words.</p>
+  </div>
+  <span class="chip">⚡ {{ ai_left }} answers left today</span>
+</div>
+
+<div class="chat-panel card">
+  <div class="chat" id="chat">
+    <div class="chat-empty" id="chatEmpty">
+      <img src="{{ url_for('static', filename='logo.svg') }}" alt="">
+      <strong>Hi {{ user.name }} 👋</strong>
+      <span>Ask me anything from your syllabus.</span>
+    </div>
+  </div>
+  <div class="msg err" id="errBox"></div>
+  <div class="chips-row" id="chips">
+    <button type="button" class="chip-btn" data-q="Explain this topic in simple words with an example">Simple explanation</button>
+    <button type="button" class="chip-btn" data-q="Give me important questions from this topic for my exam">Exam questions</button>
+    <button type="button" class="chip-btn" data-q="Make a short revision summary of this topic">Quick revision</button>
+  </div>
+  <div class="chatbar">
+    <input id="pdfInput" type="file" accept="application/pdf" style="display:none">
+    <button class="btn ghost small" id="pdfBtn" title="Attach a PDF">📎</button>
+    <input id="q" placeholder="Ask anything… (Enter to send)" autocomplete="off">
+    <button class="btn" id="send">Send</button>
+  </div>
+</div>
+
+<script>
+const chat = document.getElementById('chat'), errBox = document.getElementById('errBox');
+const qEl = document.getElementById('q'), send = document.getElementById('send');
+const pdfBtn = document.getElementById('pdfBtn'), pdfInput = document.getElementById('pdfInput');
+const chatEmpty = document.getElementById('chatEmpty');
+let doubtId = null, pdfB64 = null, history = [], aiLeft = {{ ai_left }}, busy = false;
+
+function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 7000); }
+function bubble(role, text){
+  if (chatEmpty) chatEmpty.style.display = 'none';
+  const b = document.createElement('div');
+  b.className = 'bubble ' + (role === 'user' ? 'user' : 'ai');
+  b.textContent = text;
+  chat.appendChild(b); chat.scrollTop = chat.scrollHeight;
+  return b;
+}
+async function ask(forced){
+  if (busy) return;
+  const q = (forced !== undefined ? forced : qEl.value).trim();
+  if (!q && !pdfB64) return showErr('Type a question first 🙂');
+  busy = true; send.disabled = true; errBox.classList.remove('show');
+  const sentQ = q; const sentPdf = pdfB64;
+  if (q) bubble('user', sentPdf ? '📎 PDF + ' + q : q);
+  else bubble('user', '📎 (uploaded a PDF)');
+  qEl.value = '';
+  const thinking = bubble('ai', 'Thinking…');
+  thinking.classList.add('thinking');
+  try {
+    const r = await fetch('/api/doubts', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: q, doubt_id: doubtId, file_b64: sentPdf, history: history.slice(-10)})
+    });
+    let d;
+    try { d = await r.json(); } catch (e) { throw new Error('Server took too long. Please try again.'); }
+    if (!d.ok) throw new Error(d.error);
+    thinking.classList.remove('thinking');
+    thinking.textContent = d.answer;
+    doubtId = d.doubt_id;
+    history.push({role:'user', content: q || '(uploaded a PDF)'}, {role:'assistant', content: d.answer});
+    pdfB64 = null; pdfBtn.textContent = '📎';
+    aiLeft = Math.max(0, aiLeft - 1);
+    const left = document.getElementById('aiLeft');
+    if (left) left.textContent = '⚡ ' + aiLeft + ' left today';
+  } catch (e) {
+    thinking.remove();
+    showErr(e.message || 'Something went wrong. Please try again.');
+  }
+  finally { busy = false; send.disabled = false; qEl.focus(); }
+}
+send.onclick = () => ask();
+qEl.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+document.querySelectorAll('.chip-btn').forEach(b => b.onclick = () => ask(b.dataset.q));
+pdfBtn.onclick = () => pdfInput.click();
+pdfInput.onchange = () => {
+  const f = pdfInput.files[0];
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) return showErr('That PDF is over 10 MB — try a smaller one 🙂');
+  if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) return showErr('Only PDF files please 🙂');
+  const fr = new FileReader();
+  fr.onload = () => { pdfB64 = fr.result.split(',')[1]; pdfBtn.textContent = '📎✅'; };
+  fr.onerror = () => showErr("Couldn't read the file. Try again 🙂");
+  fr.readAsDataURL(f);
+};
+const startQ = new URLSearchParams(location.search).get('q');
+if (startQ && startQ.trim()) ask(startQ.trim());
+</script>
+{% endblock %}

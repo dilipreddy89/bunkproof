@@ -5,93 +5,118 @@
   <div class="hero-text">
     <span class="hero-eyebrow">✨ Your AI study workspace</span>
     <h1>Hey {{ user.name }} 👋</h1>
-    <p class="sub">Pick a tool. Everything here is free, forever.</p>
+    <p class="sub">Pick a tool below or ask a doubt. Everything here is free, forever.</p>
+    <div class="hero-chips">
+      <span class="chip">⚡ {{ ai_left }} AI answers left today</span>
+      <span class="chip">📚 12 study tools</span>
+      <span class="chip">🚫 No ads</span>
+    </div>
   </div>
   <img class="hero-mark" src="{{ url_for('static', filename='logo.svg') }}" alt="BunkProof logo">
 </section>
 
-<div class="grid tiles">
-  <a class="tile" href="/#ask"><span class="emoji">💬</span><div class="name">Ask a doubt</div><div class="desc">Chat with AI, upload PDFs</div></a>
-  <a class="tile" href="{{ url_for('notes_page') }}"><span class="emoji">📒</span><div class="name">Notes</div><div class="desc">Save & summarize</div></a>
-  <a class="tile" href="{{ url_for('quiz_page') }}"><span class="emoji">🧠</span><div class="name">Quiz me</div><div class="desc">Any topic, instant</div></a>
-  <a class="tile" href="{{ url_for('flashcards_page') }}"><span class="emoji">🗂️</span><div class="name">Flashcards</div><div class="desc">Auto-made, flip to learn</div></a>
-  <a class="tile" href="{{ url_for('exam_rescue_page') }}"><span class="emoji">🚑</span><div class="name">Exam Rescue</div><div class="desc">Exam date + syllabus → daily plan</div></a>
-  <a class="tile" href="{{ url_for('quiz_battle_page') }}"><span class="emoji">⚔️</span><div class="name">Quiz Battle</div><div class="desc">Share link, live leaderboard</div></a>
-  <a class="tile" href="{{ url_for('viva_page') }}"><span class="emoji">🎤</span><div class="name">Viva Simulator</div><div class="desc">Strict examiner + score</div></a>
-  <a class="tile" href="{{ url_for('weak_topics_page') }}"><span class="emoji">🗺️</span><div class="name">Weak Topic Map</div><div class="desc">Red / yellow / green</div></a>
-  <a class="tile" href="{{ url_for('flowchart_page') }}"><span class="emoji">🔀</span><div class="name">Flowchart maker</div><div class="desc">Text → Mermaid diagram</div></a>
-  <a class="tile" href="{{ url_for('code_builder_page') }}"><span class="emoji">👨‍💻</span><div class="name">Code Builder</div><div class="desc">Idea → project zip</div></a>
-  <a class="tile" href="{{ url_for('bunk_page') }}"><span class="emoji">🛌</span><div class="name">Can I bunk?</div><div class="desc">Attendance calculator</div></a>
-  <a class="tile" href="{{ url_for('focus_page') }}"><span class="emoji">🍅</span><div class="name">Focus</div><div class="desc">Pomodoro + deadlines</div></a>
-</div>
-
-<h2 id="ask">Ask a doubt 💬</h2>
-<div class="card">
-  <div class="chat" id="chat"></div>
-  <div class="msg err" id="errBox"></div>
-  <div class="chatbar">
-    <input id="pdfInput" type="file" accept="application/pdf" style="display:none">
-    <button class="btn ghost small" id="pdfBtn" title="Attach a PDF">📎</button>
-    <input id="q" placeholder="Ask anything… (Enter to send)" autocomplete="off">
-    <button class="btn" id="send">Send</button>
+<section class="ask-box">
+  <form class="ask-form" action="{{ url_for('ask_page') }}" method="get">
+    <span class="ask-ico">💬</span>
+    <input name="q" placeholder="Ask anything… e.g. Explain DBMS normalization simply" autocomplete="off" aria-label="Ask a doubt">
+    <button class="btn" type="submit">Ask AI →</button>
+  </form>
+  <div class="ask-hints">
+    <a href="{{ url_for('ask_page') }}?q=Explain%20photosynthesis%20in%20simple%20words">Explain photosynthesis</a>
+    <a href="{{ url_for('ask_page') }}?q=Give%20me%20a%20quick%20revision%20of%20OS%20process%20scheduling">OS scheduling revision</a>
+    <a href="{{ url_for('ask_page') }}?q=Solve%20a%20quadratic%20equation%20step%20by%20step">Solve a math problem</a>
   </div>
+</section>
+
+<div class="section-head">
+  <h2>Study tools</h2>
+  <span class="sub">Choose a tool to start</span>
 </div>
 
-<script>
-const chat = document.getElementById('chat'), errBox = document.getElementById('errBox');
-const qEl = document.getElementById('q'), send = document.getElementById('send');
-const pdfBtn = document.getElementById('pdfBtn'), pdfInput = document.getElementById('pdfInput');
-let doubtId = null, pdfB64 = null, history = [], aiLeft = {{ ai_left }};
-
-function showErr(m){ errBox.textContent = m; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'), 6000); }
-function bubble(role, text){
-  const b = document.createElement('div');
-  b.className = 'bubble ' + (role === 'user' ? 'user' : 'ai');
-  b.textContent = text;
-  chat.appendChild(b); chat.scrollTop = chat.scrollHeight;
-}
-function loadDoubt(id){
-  fetch('/api/doubts/' + id).then(r => r.json()).then(d => {
-    if (!d.ok) return showErr(d.error);
-    doubtId = id; chat.innerHTML = ''; history = d.messages;
-    d.messages.forEach(m => bubble(m.role === 'user' ? 'user' : 'ai', m.content));
-  });
-}
-async function ask(){
-  const q = qEl.value.trim();
-  if (!q && !pdfB64) return showErr('Type a question first 🙂');
-  send.disabled = true; errBox.classList.remove('show');
-  if (q) { bubble('user', pdfB64 ? '📎 PDF + ' + q : q); }
-  else bubble('user', '📎 (uploaded a PDF)');
-  qEl.value = '';
-  try {
-    const r = await fetch('/api/doubts', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({question: q, doubt_id: doubtId, file_b64: pdfB64, history: history.slice(-10)})
-    });
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error);
-    doubtId = d.doubt_id;
-    bubble('ai', d.answer);
-    history.push({role:'user', content: q || '(uploaded a PDF)'}, {role:'assistant', content: d.answer});
-    pdfB64 = null; pdfBtn.textContent = '📎';
-    aiLeft = Math.max(0, aiLeft - 1);
-    document.getElementById('aiLeft').textContent = '⚡ ' + aiLeft + ' left today';
-  } catch (e) { showErr(e.message); }
-  finally { send.disabled = false; qEl.focus(); }
-}
-send.onclick = ask;
-qEl.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
-pdfBtn.onclick = () => pdfInput.click();
-pdfInput.onchange = () => {
-  const f = pdfInput.files[0];
-  if (!f) return;
-  if (f.size > 10 * 1024 * 1024) return showErr('That PDF is over 10 MB — try a smaller one 🙂');
-  if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) return showErr('Only PDF files please 🙂');
-  const fr = new FileReader();
-  fr.onload = () => { pdfB64 = fr.result.split(',')[1]; pdfBtn.textContent = '📎✅'; };
-  fr.onerror = () => showErr("Couldn't read the file. Try again 🙂");
-  fr.readAsDataURL(f);
-};
-</script>
+<div class="tool-grid">
+  <a class="tile t-ask" href="{{ url_for('ask_page') }}">
+    <span class="t-ico">💬</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Ask a doubt</span>
+    <span class="t-desc">Chat with AI. Upload a PDF and ask about it.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-notes" href="{{ url_for('notes_page') }}">
+    <span class="t-ico">📒</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Notes</span>
+    <span class="t-desc">Save notes in the cloud. Get a short summary.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-quiz" href="{{ url_for('quiz_page') }}">
+    <span class="t-ico">🧠</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Quiz me</span>
+    <span class="t-desc">Any topic. Get MCQs and a score.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-cards" href="{{ url_for('flashcards_page') }}">
+    <span class="t-ico">🗂️</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Flashcards</span>
+    <span class="t-desc">Made for you. Flip them to learn fast.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-rescue" href="{{ url_for('exam_rescue_page') }}">
+    <span class="t-ico">🚑</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Exam Rescue</span>
+    <span class="t-desc">Exam date and syllabus → a daily plan.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-battle" href="{{ url_for('quiz_battle_page') }}">
+    <span class="t-ico">⚔️</span>
+    <span class="t-tag">Fun</span>
+    <span class="t-name">Quiz Battle</span>
+    <span class="t-desc">Share a link. Play live with friends.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-viva" href="{{ url_for('viva_page') }}">
+    <span class="t-ico">🎤</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Viva Simulator</span>
+    <span class="t-desc">A strict examiner asks and scores you.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-map" href="{{ url_for('weak_topics_page') }}">
+    <span class="t-ico">🗺️</span>
+    <span class="t-tag">Progress</span>
+    <span class="t-name">Weak Topic Map</span>
+    <span class="t-desc">See your topics in red, yellow and green.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-flow" href="{{ url_for('flowchart_page') }}">
+    <span class="t-ico">🔀</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Flowchart maker</span>
+    <span class="t-desc">Type a process. Get a clean diagram.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-code" href="{{ url_for('code_builder_page') }}">
+    <span class="t-ico">👨‍💻</span>
+    <span class="t-tag">AI</span>
+    <span class="t-name">Code Builder</span>
+    <span class="t-desc">Describe an idea. Get a project zip.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-bunk" href="{{ url_for('bunk_page') }}">
+    <span class="t-ico">🛌</span>
+    <span class="t-tag">Free</span>
+    <span class="t-name">Can I bunk?</span>
+    <span class="t-desc">Check your attendance in one second.</span>
+    <span class="t-go">Open →</span>
+  </a>
+  <a class="tile t-focus" href="{{ url_for('focus_page') }}">
+    <span class="t-ico">🍅</span>
+    <span class="t-tag">Free</span>
+    <span class="t-name">Focus</span>
+    <span class="t-desc">Pomodoro timer and assignment deadlines.</span>
+    <span class="t-go">Open →</span>
+  </a>
+</div>
 {% endblock %}

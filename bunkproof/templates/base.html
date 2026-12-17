@@ -21,10 +21,10 @@
 
     <nav class="side-nav" aria-label="Tools">
       <span class="side-label">Study</span>
-      <a class="side-link" href="{{ url_for('home') }}">
+      <a class="side-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">
         <span class="side-ico">🏠</span><span>Home</span>
       </a>
-      <a class="side-link" href="/#ask">
+      <a class="side-link {% if request.endpoint == 'ask_page' %}active{% endif %}" href="{{ url_for('ask_page') }}">
         <span class="side-ico">💬</span><span>Ask a doubt</span>
       </a>
       <a class="side-link {% if request.endpoint == 'notes_page' %}active{% endif %}" href="{{ url_for('notes_page') }}">

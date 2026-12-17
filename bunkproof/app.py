@@ -31,7 +31,7 @@ GROQ_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_URL = os.environ.get(
     "GROQ_BASE_URL", "https://api.groq.com/openai/v1/chat/completions"
 )
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
 DAILY_AI_LIMIT = int(os.environ.get("DAILY_AI_LIMIT", "40"))
 AI_TIMEOUT = int(os.environ.get("AI_TIMEOUT", "60"))
 
@@ -99,7 +99,7 @@ class _AiError(Exception):
     pass
 
 
-def _groq_call(messages, json_mode=False, temperature=0.5, max_tokens=1024):
+def _groq_call(messages, json_mode=False, temperature=0.5, max_tokens=2048):
     """One raw Groq API call. Raises _AiError with a friendly message on failure."""
     if not GROQ_KEY:
         raise _AiError("AI is not configured yet. Ask the admin to add the GROQ_API_KEY.")
@@ -132,7 +132,7 @@ def _groq_call(messages, json_mode=False, temperature=0.5, max_tokens=1024):
         raise _AiError("⚠️ The AI gave a strange answer. Please try again.")
 
 
-def use_ai(uid, prompt_messages, json_mode=False, temperature=0.5, max_tokens=1024):
+def use_ai(uid, prompt_messages, json_mode=False, temperature=0.5, max_tokens=2048):
     """One Groq call, with per-user daily rate limiting.
     Returns (text, None) on success or (None, friendly_error_message).
     """
@@ -191,6 +191,18 @@ def parse_date(s, required=True):
         return None
 
 
+@app.context_processor
+def inject_layout():
+    """Every template gets user, ai_left and db_error so the sidebar works on all pages."""
+    ctx = {"user": None, "ai_left": 0, "db_error": False}
+    if "uid" in session:
+        u = get_user()
+        if u:
+            ctx["user"] = u
+            ctx["ai_left"] = ai_left_today(session["uid"])
+    return ctx
+
+
 # ---------------------------------------------------------------- auth (no login page: create account, then stay signed in)
 @app.route("/")
 def home():
@@ -201,6 +213,12 @@ def home():
         session.clear()
         return redirect(url_for("signup"))
     return render_template("index.html", user=user, ai_left=ai_left_today(session["uid"]))
+
+
+@app.route("/ask")
+@login_required
+def ask_page():
+    return render_template("ask.html")
 
 
 @app.route("/signup", methods=["GET", "POST"])
@@ -304,7 +322,7 @@ def doubts_route():
         user_content = f"{q or 'Explain this PDF simply.'}\n\nThe student uploaded this PDF:\n{pdf_text}"
     messages.append({"role": "user", "content": user_content})
 
-    answer, err = use_ai(session["uid"], messages, max_tokens=1500)
+    answer, err = use_ai(session["uid"], messages, max_tokens=3072)
     if err:
         return flash_error(err)
 
