@@ -238,6 +238,7 @@ def signup():
     except RuntimeError as e:
         return render_template("signup.html", error=str(e)), 500
     except Exception:
+        app.logger.exception("signup failed: database error")
         return render_template(
             "signup.html",
             error="Could not reach the database. Please try again in a minute.",
@@ -978,7 +979,12 @@ def deadline_done(deadline_id):
 # ---------------------------------------------------------------- health + errors
 @app.route("/health")
 def health():
-    return jsonify({"ok": True, "db": db.ready(), "ai": bool(GROQ_KEY)})
+    return jsonify({
+        "ok": True,
+        "db": db.ready(),
+        "ai": bool(GROQ_KEY),
+        "db_error": db.check() if db.ready() else "SUPABASE_URL or SUPABASE_KEY missing",
+    })
 
 
 @app.errorhandler(404)

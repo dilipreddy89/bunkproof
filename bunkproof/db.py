@@ -25,6 +25,16 @@ class Supabase:
             h["Authorization"] = f"Bearer {self.key}"
         return h
 
+    def check(self):
+        """Return None if the database answers, else a short error text."""
+        try:
+            r = requests.get(self._url("users", {"select": "id", "limit": 1}), headers=self._headers(), timeout=10)
+            if r.status_code >= 400:
+                return f"HTTP {r.status_code}: {r.text[:200]}"
+            return None
+        except Exception as e:
+            return str(e)[:200]
+
     def _url(self, table, params=None):
         base = f"{self.url}/rest/v1/{table}"
         if params:
