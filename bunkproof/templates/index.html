@@ -4,12 +4,13 @@
 <section class="hero">
   <div class="hero-text">
     <span class="hero-eyebrow">✨ Your AI study workspace</span>
-    <h1>Hey {{ user.name }} 👋</h1>
-    <p class="sub">Pick a tool below or ask a doubt. Everything here is free, forever.</p>
+    <h1>Hey {{ user.name|title }} 👋</h1>
+    <p class="sub">Pick a tool below or ask a doubt.</p>
     <div class="hero-chips">
-      <span class="chip">⚡ {{ ai_left }} AI answers left today</span>
-      <span class="chip">📚 12 study tools</span>
-      <span class="chip">🚫 No ads</span>
+      <span class="chip" id="statAttendance">📊 Attendance: —</span>
+      <span class="chip" id="statExam">📅 Next exam: —</span>
+      <span class="chip" id="statWeak">🗺️ Weak topics: —</span>
+      <span class="chip" id="statAi" title="Resets daily at 12:00 AM">⚡ {{ ai_left }} AI answers left today</span>
     </div>
   </div>
   <img class="hero-mark" src="{{ url_for('static', filename='logo.svg') }}" alt="BunkProof logo">
@@ -33,90 +34,145 @@
   <span class="sub">Choose a tool to start</span>
 </div>
 
-<div class="tool-grid">
-  <a class="tile t-ask" href="{{ url_for('ask_page') }}">
+<div class="filter-row" id="filterRow">
+  <button class="filter-pill active" data-filter="all">All</button>
+  <button class="filter-pill" data-filter="recent">Recently Used</button>
+  <button class="filter-pill" data-filter="exam">Exam Prep</button>
+  <button class="filter-pill" data-filter="daily">Daily Life</button>
+  <button class="filter-pill" data-filter="coding">Coding</button>
+</div>
+
+<div class="tool-grid" id="toolGrid">
+  <a class="tile t-ask" href="{{ url_for('ask_page') }}" data-cat="study">
     <span class="t-ico">💬</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-study">Study</span>
     <span class="t-name">Ask a doubt</span>
     <span class="t-desc">Chat with AI. Upload a PDF and ask about it.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-notes" href="{{ url_for('notes_page') }}">
+  <a class="tile t-notes" href="{{ url_for('notes_page') }}" data-cat="study">
     <span class="t-ico">📒</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-study">Study</span>
     <span class="t-name">Notes</span>
     <span class="t-desc">Save notes in the cloud. Get a short summary.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-quiz" href="{{ url_for('quiz_page') }}">
+  <a class="tile t-quiz" href="{{ url_for('quiz_page') }}" data-cat="exam">
     <span class="t-ico">🧠</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-exam">Exam Prep</span>
     <span class="t-name">Quiz me</span>
     <span class="t-desc">Any topic. Get MCQs and a score.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-cards" href="{{ url_for('flashcards_page') }}">
+  <a class="tile t-cards" href="{{ url_for('flashcards_page') }}" data-cat="exam">
     <span class="t-ico">🗂️</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-exam">Exam Prep</span>
     <span class="t-name">Flashcards</span>
     <span class="t-desc">Made for you. Flip them to learn fast.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-rescue" href="{{ url_for('exam_rescue_page') }}">
+  <a class="tile t-rescue" href="{{ url_for('exam_rescue_page') }}" data-cat="exam">
     <span class="t-ico">🚑</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-exam">Exam Prep</span>
     <span class="t-name">Exam Rescue</span>
     <span class="t-desc">Exam date and syllabus → a daily plan.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-battle" href="{{ url_for('quiz_battle_page') }}">
+  <a class="tile t-battle" href="{{ url_for('quiz_battle_page') }}" data-cat="study">
     <span class="t-ico">⚔️</span>
-    <span class="t-tag">Fun</span>
+    <span class="t-tag cat-study">Study</span>
     <span class="t-name">Quiz Battle</span>
     <span class="t-desc">Share a link. Play live with friends.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-viva" href="{{ url_for('viva_page') }}">
+  <a class="tile t-viva" href="{{ url_for('viva_page') }}" data-cat="exam">
     <span class="t-ico">🎤</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-exam">Exam Prep</span>
     <span class="t-name">Viva Simulator</span>
     <span class="t-desc">A strict examiner asks and scores you.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-map" href="{{ url_for('weak_topics_page') }}">
+  <a class="tile t-map" href="{{ url_for('weak_topics_page') }}" data-cat="study">
     <span class="t-ico">🗺️</span>
-    <span class="t-tag">Progress</span>
+    <span class="t-tag cat-study">Study</span>
     <span class="t-name">Weak Topic Map</span>
     <span class="t-desc">See your topics in red, yellow and green.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-flow" href="{{ url_for('flowchart_page') }}">
+  <a class="tile t-flow" href="{{ url_for('flowchart_page') }}" data-cat="study">
     <span class="t-ico">🔀</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-study">Study</span>
     <span class="t-name">Flowchart maker</span>
     <span class="t-desc">Type a process. Get a clean diagram.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-code" href="{{ url_for('code_builder_page') }}">
+  <a class="tile t-code" href="{{ url_for('code_builder_page') }}" data-cat="coding">
     <span class="t-ico">👨‍💻</span>
-    <span class="t-tag">AI</span>
+    <span class="t-tag cat-coding">Coding</span>
     <span class="t-name">Code Builder</span>
     <span class="t-desc">Describe an idea. Get a project zip.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-bunk" href="{{ url_for('bunk_page') }}">
+  <a class="tile t-bunk" href="{{ url_for('bunk_page') }}" data-cat="daily">
     <span class="t-ico">🛌</span>
-    <span class="t-tag">Free</span>
+    <span class="t-tag cat-daily">Daily Life</span>
     <span class="t-name">Can I bunk?</span>
     <span class="t-desc">Check your attendance in one second.</span>
     <span class="t-go">Open →</span>
   </a>
-  <a class="tile t-focus" href="{{ url_for('focus_page') }}">
+  <a class="tile t-focus" href="{{ url_for('focus_page') }}" data-cat="daily">
     <span class="t-ico">🍅</span>
-    <span class="t-tag">Free</span>
+    <span class="t-tag cat-daily">Daily Life</span>
     <span class="t-name">Focus</span>
     <span class="t-desc">Pomodoro timer and assignment deadlines.</span>
     <span class="t-go">Open →</span>
   </a>
 </div>
+
+<script>
+(function(){
+  // recently used tracking
+  const RECENT_KEY = 'bp_recent_tools';
+  function getRecent(){ try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch(e){ return []; } }
+  function markRecent(href){
+    let r = getRecent().filter(x => x !== href);
+    r.unshift(href); r = r.slice(0,8);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(r));
+  }
+  document.querySelectorAll('#toolGrid .tile').forEach(t => {
+    t.addEventListener('click', () => markRecent(t.getAttribute('href')));
+  });
+
+  function applyFilter(f){
+    const recent = getRecent();
+    document.querySelectorAll('#toolGrid .tile').forEach(t => {
+      const cat = t.dataset.cat;
+      let show = true;
+      if (f === 'recent') show = recent.includes(t.getAttribute('href'));
+      else if (f !== 'all') show = (cat === f || (f==='exam' && cat==='exam'));
+      t.style.display = show ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('.filter-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      applyFilter(p.dataset.filter);
+    });
+  });
+
+  // dynamic stats
+  fetch('/api/dashboard-stats').then(r=>r.json()).then(d=>{
+    if(!d.ok) return;
+    const exam = document.getElementById('statExam');
+    if (d.exam_days === null) exam.textContent = '📅 Next exam: none';
+    else exam.textContent = '📅 Next exam in ' + d.exam_days + ' day(s)';
+    document.getElementById('statWeak').textContent = '🗺️ Weak topics: ' + d.weak_count;
+  }).catch(()=>{});
+  try {
+    const att = localStorage.getItem('bp_attendance_overall');
+    document.getElementById('statAttendance').textContent = '📊 Attendance: ' + (att ? att + '%' : '—');
+  } catch(e){}
+})();
+</script>
 {% endblock %}

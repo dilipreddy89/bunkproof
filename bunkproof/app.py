@@ -41,7 +41,7 @@ GROQ_URL = os.environ.get(
     "GROQ_BASE_URL", "https://api.groq.com/openai/v1/chat/completions"
 )
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b")
-DAILY_AI_LIMIT = int(os.environ.get("DAILY_AI_LIMIT", "40"))
+DAILY_AI_LIMIT = int(os.environ.get("DAILY_AI_LIMIT", "500"))
 AI_TIMEOUT = int(os.environ.get("AI_TIMEOUT", "60"))
 
 
@@ -284,8 +284,11 @@ def logout():
 def doubts_route():
     data = request.get_json(force=True, silent=True) or {}
     q = (data.get("question") or "").strip()
-    file_b64 = data.get("file_b64")  # optional PDF, base64
-    if not q and not file_b64:
+    file_b64 = data.get("file_b64")  # optional PDF, base64 (single)
+    files_b64 = data.get("files_b64") or []  # optional multiple PDFs
+    if file_b64 and not files_b64:
+        files_b64 = [file_b64]
+    if not q and not files_b64:
         return flash_error("Type a question first 🙂")
 
     # load conversation (last 10 messages keep it going without token bloat)
@@ -300,27 +303,30 @@ def doubts_route():
         pass
 
     pdf_text = ""
-    if file_b64:
+    if files_b64:
         import base64
-
-        try:
-            raw = base64.b64decode(file_b64)
-            reader = PdfReader(io.BytesIO(raw))
-            pages = []
-            for p in reader.pages[:15]:  # cap at 15 pages to stay light
-                t = (p.extract_text() or "").strip()
-                if t:
-                    pages.append(t)
-            pdf_text = "\n".join(pages)[:15000]
-            if not pdf_text.strip():
-                return flash_error(
-                    "Couldn't read text from that PDF — it might be a scanned/photo PDF. "
-                    "Try a normal text PDF, or just type your doubt 🙂"
-                )
-        except Exception:
+        parts = []
+        for fb in files_b64[:5]:
+            try:
+                raw = base64.b64decode(fb)
+                reader = PdfReader(io.BytesIO(raw))
+                pages = []
+                for pp in reader.pages[:15]:
+                    t = (pp.extract_text() or "").strip()
+                    if t:
+                        pages.append(t)
+                t = "\n".join(pages)
+                if t.strip():
+                    parts.append(t)
+            except Exception:
+                pass
+        pdf_text = "\n\n---\n\n".join(parts)[:30000]
+        if files_b64 and not pdf_text.strip():
             return flash_error(
-                "Couldn't open that file. Make sure it's a real PDF under 10 MB 🙂"
+                "Couldn't read text from those PDFs - they might be scanned/photo PDFs. "
+                "Try normal text PDFs, or just type your doubt :)"
             )
+
 
     messages = [{"role": "system", "content": SYSTEM_STUDENT}]
     for m in convo[-10:]:
@@ -343,7 +349,7 @@ def doubts_route():
         if doubt_id:
             db.update("doubts", {"id": doubt_id}, {"messages": convo})
         else:
-            title = (q or "PDF doubt")[:80]
+            title = (q or ("PDF doubt" if files_b64 else "Doubt"))[:80]
             row = db.insert("doubts", {"user_id": session["uid"], "title": title, "messages": convo})
             doubt_id = row[0]["id"]
     except Exception:
@@ -373,6 +379,13 @@ def doubt_get(doubt_id):
 def notes_page():
     rows, db_err = user_rows("notes", "created_at.desc", 100)
     return render_template("notes.html", notes=rows, db_error=db_err)
+
+
+@app.route("/api/notes/list")
+@login_required
+def notes_list():
+    rows = db.select("notes", {"user_id": session["uid"]}, order="created_at.desc", limit=100)
+    return jsonify({"ok": True, "notes": [{"id": r["id"], "title": r["title"], "content": (r.get("content") or "")[:2000]} for r in rows]})
 
 
 @app.route("/api/notes", methods=["POST"])
@@ -418,6 +431,11 @@ def quiz_page():
 def quiz_generate():
     d = request.get_json(force=True, silent=True) or {}
     topic = (d.get("topic") or "").strip()
+    note_id = d.get("note_id")
+    if note_id:
+        nr = db.select_one("notes", {"id": note_id, "user_id": session["uid"]})
+        if nr and (nr.get("content") or "").strip():
+            topic = (topic + "\n\nStudy source (from saved note):\n" + nr["content"][:6000]).strip()
     n = min(max(int(d.get("count") or 5), 1), 10)
     if not topic:
         return flash_error("Type a subject or topic first 🙂")
@@ -495,6 +513,11 @@ def flashcards_page():
 def flashcards_generate():
     d = request.get_json(force=True, silent=True) or {}
     topic = (d.get("topic") or "").strip()
+    note_id = d.get("note_id")
+    if note_id:
+        nr = db.select_one("notes", {"id": note_id, "user_id": session["uid"]})
+        if nr and (nr.get("content") or "").strip():
+            topic = (topic + "\n\nStudy source (from saved note):\n" + nr["content"][:6000]).strip()
     n = min(max(int(d.get("count") or 8), 1), 15)
     if not topic:
         return flash_error("Type a topic first 🙂")
@@ -550,6 +573,11 @@ def exam_rescue():
     except ValueError as e:
         return flash_error(str(e))
     syllabus = (d.get("syllabus") or "").strip()
+    note_id = d.get("note_id")
+    if note_id:
+        nr = db.select_one("notes", {"id": note_id, "user_id": session["uid"]})
+        if nr and (nr.get("content") or "").strip():
+            syllabus = (syllabus + "\n\nStudy source (from saved note):\n" + nr["content"][:6000]).strip()
     if not syllabus:
         return flash_error("Paste your syllabus topics first 🙂")
     days = (exam_date - date.today()).days
@@ -692,6 +720,11 @@ def viva_start():
     d = request.get_json(force=True, silent=True) or {}
     subject = (d.get("subject") or "").strip()
     topic = (d.get("topic") or "").strip()
+    note_id = d.get("note_id")
+    if note_id:
+        nr = db.select_one("notes", {"id": note_id, "user_id": session["uid"]})
+        if nr and (nr.get("content") or "").strip():
+            topic = (topic + " | Study source: " + nr["content"][:1500]).strip()
     if not subject:
         return flash_error("Which subject is the viva on? 🙂")
     first, err = use_ai(
@@ -1001,6 +1034,52 @@ def deadline_add():
 def deadline_done(deadline_id):
     db.update("deadlines", {"id": deadline_id, "user_id": session["uid"]}, {"done": True})
     return jsonify({"ok": True})
+
+
+# ---------------------------------------------------------------- dashboard stats
+@app.route("/api/dashboard-stats")
+@login_required
+def dashboard_stats():
+    exam_days = None
+    try:
+        rows = db.select("exam_rescue", {"user_id": session["uid"]}, order="created_at.desc", limit=10)
+        for r in rows:
+            try:
+                ed = r.get("exam_date") or (r.get("plan") or {}).get("exam_date")
+                if ed:
+                    d = (datetime.strptime(str(ed), "%Y-%m-%d").date() - date.today()).days
+                    if d >= 0 and (exam_days is None or d < exam_days):
+                        exam_days = d
+            except Exception:
+                pass
+    except Exception:
+        pass
+    weak_count = 0
+    try:
+        rows = db.select("quiz_attempts", {"user_id": session["uid"]}, order="created_at.desc", limit=100)
+        stats = {}
+        for r in rows:
+            details = r.get("details") or []
+            if isinstance(details, str):
+                try:
+                    details = json.loads(details)
+                except Exception:
+                    details = []
+            for q in details if isinstance(details, list) else []:
+                topic = (q.get("topic") or "general").strip() or "general"
+                s = stats.setdefault(topic, {"right": 0, "wrong": 0})
+                if q.get("correct"):
+                    s["right"] += 1
+                else:
+                    s["wrong"] += 1
+        for topic, s in stats.items():
+            total = s["right"] + s["wrong"]
+            pct = (s["right"] / total) if total else 0
+            if pct < 0.4:
+                weak_count += 1
+    except Exception:
+        pass
+    return jsonify({"ok": True, "exam_days": exam_days, "weak_count": weak_count})
 
 
 # ---------------------------------------------------------------- health + errors

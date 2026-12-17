@@ -7,6 +7,8 @@
 <div class="card">
   <label>Topic / subject</label>
   <input id="topic" placeholder="e.g. Operating Systems — CPU scheduling">
+  <label style="margin-top:10px;display:block">Use saved note/PDF (optional)</label>
+  <select id="noteSelect" style="width:100%;padding:10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line)"><option value="">— none —</option></select>
   <div class="pill-row">
     <span class="pill" onclick="setCount(this)">5 questions</span>
     <span class="pill active" onclick="setCount(this)">8 questions</span>
@@ -29,7 +31,8 @@ document.getElementById('go').onclick = async () => {
   if (!topic) return showErr('Type a subject or topic first 🙂');
   const btn = document.getElementById('go');
   btn.disabled = true; btn.textContent = '⏳ Making quiz…';
-  const r = await fetch('/api/quiz/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({topic, count})});
+  const note_id = document.getElementById('noteSelect').value || null;
+  const r = await fetch('/api/quiz/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({topic, count, note_id})});
   const d = await r.json();
   btn.disabled = false; btn.textContent = 'Generate quiz';
   if (!d.ok) return showErr(d.error);
@@ -84,5 +87,10 @@ async function submit(){
     <button class="btn ghost" onclick="location.reload()">New quiz</button>`;
   quizArea.appendChild(res);
 }
+fetch('/api/notes/list').then(r=>r.json()).then(d=>{
+  if(!d.ok) return;
+  const sel = document.getElementById('noteSelect');
+  (d.notes||[]).forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.title; sel.appendChild(o); });
+}).catch(()=>{});
 </script>
 {% endblock %}

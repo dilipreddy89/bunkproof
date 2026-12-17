@@ -7,6 +7,8 @@
 <div class="card">
   <label>Topic</label>
   <input id="topic" placeholder="e.g. Photosynthesis, Big-O notation, Indian Constitution">
+  <label style="margin-top:10px;display:block">Use saved note/PDF (optional)</label>
+  <select id="noteSelect" style="width:100%;padding:10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line);margin-bottom:10px"><option value="">— none —</option></select>
   <button class="btn" id="make">Make flashcards</button>
 </div>
 
@@ -38,7 +40,8 @@ document.getElementById('make').onclick = async () => {
   if (!topic) { errBox.textContent = 'Type a topic first 🙂'; errBox.classList.add('show'); return; }
   const btn = document.getElementById('make');
   btn.disabled = true; btn.textContent = '⏳ Making cards…';
-  const r = await fetch('/api/flashcards', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({topic})});
+  const note_id = document.getElementById('noteSelect').value || null;
+  const r = await fetch('/api/flashcards', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({topic, note_id})});
   const d = await r.json();
   btn.disabled = false; btn.textContent = 'Make flashcards';
   if (!d.ok) { errBox.textContent = d.error; errBox.classList.add('show'); setTimeout(()=>errBox.classList.remove('show'),6000); return; }
@@ -46,5 +49,10 @@ document.getElementById('make').onclick = async () => {
   okBox.classList.add('show');
   setTimeout(() => location.reload(), 900);
 };
+fetch('/api/notes/list').then(r=>r.json()).then(d=>{
+  if(!d.ok) return;
+  const sel = document.getElementById('noteSelect');
+  (d.notes||[]).forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.title; sel.appendChild(o); });
+}).catch(()=>{});
 </script>
 {% endblock %}

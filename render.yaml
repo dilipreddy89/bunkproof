@@ -18,4 +18,4 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: DAILY_AI_LIMIT
-        value: "40"
+        value: "500"

@@ -9,6 +9,8 @@
   <input id="subject" placeholder="e.g. Data Structures">
   <label>Topic focus (optional)</label>
   <input id="topic" placeholder="e.g. Trees and graphs">
+  <label>Use saved note/PDF (optional)</label>
+  <select id="noteSelect" style="width:100%;padding:10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line);margin-bottom:10px"><option value="">— none —</option></select>
   <button class="btn" id="start">Face the examiner 😤</button>
 </div>
 
@@ -44,7 +46,8 @@ document.getElementById('start').onclick = async () => {
   if (!subject) return showErr('Which subject is the viva on? 🙂');
   btn.disabled = true; btn.textContent = '⏳ Examiner entering…';
   const r = await fetch('/api/viva/start', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({subject, topic: document.getElementById('topic').value.trim()})});
+    const note_id = document.getElementById('noteSelect').value || null;
+    body: JSON.stringify({subject, topic: document.getElementById('topic').value.trim(), note_id});
   const d = await r.json();
   btn.disabled = false; btn.textContent = 'Face the examiner 😤';
   if (!d.ok) return showErr(d.error);
@@ -81,5 +84,10 @@ async function answer(finish){
 }
 document.getElementById('reply').onclick = () => answer(false);
 document.getElementById('end').onclick = () => answer(true);
+fetch('/api/notes/list').then(r=>r.json()).then(d=>{
+  if(!d.ok) return;
+  const sel = document.getElementById('noteSelect');
+  (d.notes||[]).forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.title; sel.appendChild(o); });
+}).catch(()=>{});
 </script>
 {% endblock %}

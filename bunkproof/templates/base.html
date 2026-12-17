@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
 </head>
 <body class="{% if user %}app-body{% else %}auth-body{% endif %}">
 {% if user %}
@@ -64,7 +64,7 @@
     </nav>
 
     <div class="side-foot">
-      <span class="ai-pill" id="aiLeft" title="AI answers left today">⚡ {{ ai_left }} left today</span>
+      <span class="ai-pill" id="aiLeft" title="Resets daily at 12:00 AM">⚡ {{ ai_left }} left today</span>
       <a href="{{ url_for('logout') }}" class="btn small ghost side-out">Sign out</a>
     </div>
   </aside>
@@ -78,7 +78,7 @@
         <img src="{{ url_for('static', filename='logo.svg') }}" alt="">
         <span>Bunk<em>Proof</em></span>
       </a>
-      <span class="ai-pill">⚡ {{ ai_left }} left</span>
+      <span class="ai-pill" title="Resets daily at 12:00 AM">⚡ {{ ai_left }} left</span>
     </header>
 
     <main class="container">
@@ -93,7 +93,7 @@
       {% block content %}{% endblock %}
     </main>
 {% if user %}
-    <footer class="footer">BunkProof — 100% free for students. No ads. No premium. Ever.</footer>
+    <footer class="footer">BunkProof</footer>
   </div>
 
   <div class="scrim" id="scrim"></div>

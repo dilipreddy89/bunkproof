@@ -9,6 +9,8 @@
   <input type="date" id="examDate">
   <label>Syllabus (paste all topics)</label>
   <textarea id="syllabus" placeholder="Unit 1: ...&#10;Unit 2: ...&#10;etc."></textarea>
+  <label>Use saved note/PDF (optional)</label>
+  <select id="noteSelect" style="width:100%;padding:10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line);margin-bottom:10px"><option value="">— none —</option></select>
   <button class="btn" id="go">Rescue me 🚑</button>
 </div>
 
@@ -48,12 +50,18 @@ document.getElementById('go').onclick = async () => {
   const btn = document.getElementById('go');
   btn.disabled = true; btn.textContent = '⏳ Building your rescue plan…';
   const r = await fetch('/api/exam-rescue', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({exam_date: document.getElementById('examDate').value, syllabus: document.getElementById('syllabus').value})});
+    const note_id = document.getElementById('noteSelect').value || null;
+    body: JSON.stringify({exam_date: document.getElementById('examDate').value, syllabus: document.getElementById('syllabus').value, note_id})});
   const d = await r.json();
   btn.disabled = false; btn.textContent = 'Rescue me 🚑';
   if (!d.ok) return showErr(d.error);
   document.getElementById('planArea').innerHTML = '<div class="card">' + planTable(d.plan) +
     '<button class="btn ghost small" onclick="window.print()">🖨️ Print plan</button></div>';
 };
+fetch('/api/notes/list').then(r=>r.json()).then(d=>{
+  if(!d.ok) return;
+  const sel = document.getElementById('noteSelect');
+  (d.notes||[]).forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.title; sel.appendChild(o); });
+}).catch(()=>{});
 </script>
 {% endblock %}
