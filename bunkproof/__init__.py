@@ -72,7 +72,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     else:
         ai_client = GroqClient(
             app.config.get("GROQ_API_KEY", ""),
-            app.config.get("GROQ_MODEL", "llama-3.1-8b-instant"),
+            app.config.get("GROQ_MODEL", "openai/gpt-oss-20b"),
             app.config.get("GROQ_CODE_MODEL", ""),
         )
     ai_service = AIService(ai_client, store, app.config.get("AI_DAILY_LIMIT", 25))

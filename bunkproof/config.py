@@ -31,7 +31,7 @@ class Config:
     ).strip()
 
     GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-    GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant").strip()
+    GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip()
     GROQ_CODE_MODEL = os.environ.get("GROQ_CODE_MODEL", "").strip()
     AI_DAILY_LIMIT = _int_env("AI_DAILY_LIMIT", _int_env("DAILY_AI_LIMIT", 25, 1, 200), 1, 200)
 

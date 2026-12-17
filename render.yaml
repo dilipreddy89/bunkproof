@@ -19,7 +19,7 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
-        value: llama-3.1-8b-instant
+        value: openai/gpt-oss-20b
       - key: AI_DAILY_LIMIT
         value: "25"
       - key: SESSION_COOKIE_SECURE

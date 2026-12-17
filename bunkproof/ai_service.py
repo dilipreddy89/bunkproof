@@ -78,7 +78,7 @@ class GroqClient:
 
     def __init__(self, api_key: str, model: str, code_model: str | None = None):
         self.api_key = (api_key or "").strip()
-        self.model = (model or "llama-3.1-8b-instant").strip()
+        self.model = (model or "openai/gpt-oss-20b").strip()
         self.code_model = (code_model or "").strip() or self.model
         self._client = None
 

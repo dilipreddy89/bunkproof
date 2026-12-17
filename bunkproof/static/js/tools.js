@@ -6,7 +6,7 @@
   if (!BP) return;
   var esc = BP.esc, api = BP.api, toast = BP.toast, go = BP.go, md = BP.md, setUsage = BP.setUsage,
     setBusy = BP.setBusy, showError = BP.showError, fmtDate = BP.fmtDate, fmtDayLabel = BP.fmtDayLabel,
-    timeLeft = BP.timeLeft, emptyState = BP.emptyState, uploadPdf, copyText = BP.copyText,
+    timeLeft = BP.timeLeft, emptyState = BP.emptyState, uploadPdf = BP.uploadPdf, copyText = BP.copyText,
     resultItemHtml = BP.resultItemHtml, registerView = BP.registerView;
   function el(id) { return document.getElementById(id); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
