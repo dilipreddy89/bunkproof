@@ -59,6 +59,14 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     store = _build_store(app, store_override)
+    # Auto-create/repair Supabase tables when a direct Postgres URL is given.
+    try:
+        from .migrate import run_migration
+
+        if store is not None and store.__class__.__name__ == "SupabaseStore":
+            run_migration()
+    except Exception as exc:  # noqa: BLE001
+        app.logger.warning("Auto-migration skipped: %s", exc)
     if ai_override is not _UNSET:
         ai_client = ai_override
     else:

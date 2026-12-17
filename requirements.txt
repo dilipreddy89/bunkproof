@@ -4,3 +4,4 @@ supabase>=2.15,<3
 groq>=0.20,<2
 pypdf>=5,<7
 python-dotenv>=1.0,<2
+psycopg2-binary>=2.9,<3
