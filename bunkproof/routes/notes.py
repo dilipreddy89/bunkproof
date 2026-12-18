@@ -264,6 +264,25 @@ def doubt_chat():
     )
 
 
+@notes_bp.patch("/api/doubts/<session_id>")
+@login_required
+def rename_doubt(session_id: str):
+    from flask import g
+
+    data = json_body()
+    title = text_field(data, "title", "Chat title", 1, 80)
+    store = current_app.extensions["store"]
+    existing = store.get_doubt_session(g.user["id"], session_id)
+    if not existing:
+        raise ApiError("That doubt conversation was not found. Start a new doubt.", 404, "not_found")
+    saved = store.update_doubt_session(
+        g.user["id"], session_id, existing.get("messages", []), title=title
+    )
+    if not saved:
+        raise ApiError("That doubt conversation was not found. Start a new doubt.", 404, "not_found")
+    return jsonify(session=_clean_session(saved))
+
+
 @notes_bp.delete("/api/doubts/<session_id>")
 @login_required
 def delete_doubt(session_id: str):

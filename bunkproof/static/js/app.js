@@ -14,6 +14,56 @@
   var views = (BP.views = BP.views || {});
   var toastTimer = null;
 
+  // Crisp monochrome icon library (Lucide-style strokes).
+  var ICON_PATHS = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+    notes: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+    "file-text": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+    cards: '<rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
+    quiz: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+    exam: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="3"/><path d="M12 13.6V15l1 .7"/>',
+    cap: '<path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/>',
+    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+    battle: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/>',
+    flow: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4M8.6 13.3l6.8 4"/>',
+    code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    "arrow-up": '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    "arrow-left": '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+    "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    paperclip: '<path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    alert: '<path d="m10.3 3.6-8.2 14A2 2 0 0 0 3.8 21h16.4a2 2 0 0 0 1.7-3.4l-8.2-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+    sparkles: '<path d="m12 3 1.9 4.9L18.8 9.8l-4.9 1.9L12 16.6l-1.9-4.9L5.2 9.8l4.9-1.9Z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    check: '<path d="m5 12 5 5L20 7"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/>',
+    circle: '<circle cx="12" cy="12" r="9"/>'
+  };
+
+  function icon(name, cls) {
+    var paths = ICON_PATHS[name] || ICON_PATHS.circle;
+    return '<svg class="ico' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths + "</svg>";
+  }
+
+  function clearToast() {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    var el = document.getElementById("toast");
+    if (el) { el.className = "toast"; el.textContent = ""; }
+  }
+
   // ----------------------------- Helpers -----------------------------
   function esc(value) {
     return String(value === null || value === undefined ? "" : value).replace(/[&<>"']/g, function (ch) {
@@ -92,7 +142,7 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       el.className = "toast" + (type ? " " + type : "");
-    }, type === "error" ? 6000 : 4200);
+    }, 3000);
   }
 
   function showError(id, message) {
@@ -114,8 +164,8 @@
     }
   }
 
-  function emptyState(icon, title, text, buttonHtml) {
-    return '<div class="empty"><span class="empty-icon" aria-hidden="true">' + icon + "</span><h3>" + esc(title) +
+  function emptyState(iconName, title, text, buttonHtml) {
+    return '<div class="empty"><span class="empty-icon" aria-hidden="true">' + icon(iconName) + "</span><h3>" + esc(title) +
       "</h3><p>" + esc(text) + "</p>" + (buttonHtml || "") + "</div>";
   }
 
@@ -286,7 +336,7 @@
 
   function resultItemHtml(item) {
     var lines = '<p class="result-line ' + (item.is_correct ? "ok" : "bad") + '">Your answer: ' +
-      esc(item.options[item.your_answer]) + (item.is_correct ? " ✓" : " ✗") + "</p>";
+      esc(item.options[item.your_answer]) + (item.is_correct ? ' <span class="result-mark ok">' + icon("check") + "</span>" : ' <span class="result-mark bad">' + icon("x") + "</span>") + "</p>";
     if (!item.is_correct) {
       lines += '<p class="result-line ok">Correct answer: ' + esc(item.options[item.correct_answer]) + "</p>";
     }
@@ -314,12 +364,14 @@
       try { views[state.view].leave(); } catch (_) { /* ignore cleanup errors */ }
     }
     state.view = view;
+    clearToast();
     closeSidebar();
     var hash = "#" + view;
     if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
     qsa(".nav-item").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-view") === view);
     });
+    paintChatHistory();
     var def = views[view];
     var title = document.getElementById("topbar-title");
     if (title) title.textContent = def.title || "BunkProof";
@@ -329,7 +381,7 @@
     window.scrollTo(0, 0);
     Promise.resolve().then(function () { return def.render(main); }).catch(function (err) {
       console.error(err);
-      main.innerHTML = emptyState("⚠️", "Could not open this page", (err && err.message) || "Please try again.",
+      main.innerHTML = emptyState("alert", "Could not open this page", (err && err.message) || "Please try again.",
         '<button class="btn btn-primary" id="retry-view" type="button">Try again</button>');
       var retry = document.getElementById("retry-view");
       if (retry) retry.addEventListener("click", function () { go(view); });
@@ -341,57 +393,185 @@
     esc: esc, val: val, qs: qs, qsa: qsa, api: api, toast: toast, go: go, md: md, setUsage: setUsage,
     updateUsage: updateUsage, refreshSession: refreshSession, uploadPdf: uploadPdf, copyText: copyText,
     emptyState: emptyState, setBusy: setBusy, showError: showError, fmtDate: fmtDate, fmtDayLabel: fmtDayLabel,
-    timeLeft: timeLeft, resultItemHtml: resultItemHtml, registerView: registerView
+    timeLeft: timeLeft, resultItemHtml: resultItemHtml, registerView: registerView, icon: icon
   });
 
   // =====================================================================
   // 1. Doubts: multi-turn chat with a kept session id and optional PDF context
   // =====================================================================
   var d = { sessions: null, currentId: null, messages: [], pdf: null, pdfBusy: false, sending: false, draft: "", loaded: false, autoOpened: false };
+  var STARTERS = [
+    "Explain photosynthesis in simple words",
+    "Give me 5 practice questions on Newton's laws",
+    "Make a short summary of the water cycle"
+  ];
 
   function doubtSessionTitle() {
     var found = (d.sessions || []).filter(function (s) { return s.id === d.currentId; })[0];
-    return found ? found.title : "New doubt";
+    return found ? found.title : "New chat";
+  }
+
+  function groupHistory(sessions) {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var weekStart = start - 6 * 86400000;
+    var groups = [{ label: "Today", items: [] }, { label: "Previous 7 Days", items: [] }, { label: "Older", items: [] }];
+    (sessions || []).forEach(function (s) {
+      var raw = s.updated_at || s.created_at;
+      var t = raw ? new Date(raw).getTime() : 0;
+      if (!t || isNaN(t)) groups[2].items.push(s);
+      else if (t >= start) groups[0].items.push(s);
+      else if (t >= weekStart) groups[1].items.push(s);
+      else groups[2].items.push(s);
+    });
+    return groups.filter(function (g) { return g.items.length; });
+  }
+
+  function paintChatHistory() {
+    var box = document.getElementById("chat-history");
+    if (!box) return;
+    if (d.sessions === null) {
+      box.innerHTML = '<p class="history-empty">Loading chats…</p>';
+      return;
+    }
+    if (!d.sessions.length) {
+      box.innerHTML = '<p class="history-empty">No chats yet. Start a new doubt.</p>';
+      return;
+    }
+    box.innerHTML = groupHistory(d.sessions).map(function (group) {
+      return '<div class="history-group"><p class="history-label">' + esc(group.label) + '</p>' +
+        group.items.map(function (s) {
+          var active = s.id === d.currentId && state.view === "doubts";
+          return '<div class="history-item' + (active ? " active" : "") + '">' +
+            '<button type="button" class="history-open" data-open-chat="' + esc(s.id) + '" title="' + esc(s.title) + '">' +
+              icon("chat", "history-chat-ico") + '<span class="history-title">' + esc(s.title) + "</span></button>" +
+            '<span class="history-actions">' +
+              '<button type="button" class="history-icon" data-rename-chat="' + esc(s.id) + '" title="Rename chat" aria-label="Rename chat">' + icon("pencil") + "</button>" +
+              '<button type="button" class="history-icon danger" data-delete-chat="' + esc(s.id) + '" title="Delete chat" aria-label="Delete chat">' + icon("trash") + "</button>" +
+            "</span></div>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+
+  function refreshDoubtList() {
+    return api("/api/doubts").then(function (data) {
+      d.sessions = data.sessions || [];
+      paintChatHistory();
+      return d.sessions;
+    });
+  }
+
+  function openDoubtSession(id) {
+    if (d.sending) return toast("Please wait for the current answer.", "");
+    var found = (d.sessions || []).filter(function (s) { return s.id === id; })[0];
+    if (!found) return;
+    d.currentId = id;
+    d.messages = found.messages || [];
+    d.pdf = null;
+    d.draft = "";
+    d.loaded = true;
+    if (state.view !== "doubts") go("doubts");
+    else {
+      var main = document.getElementById("main");
+      if (main) paintDoubts(main);
+      paintChatHistory();
+    }
+  }
+
+  function deleteDoubtSession(id) {
+    if (!window.confirm("Delete this chat? This cannot be undone.")) return;
+    api("/api/doubts/" + encodeURIComponent(id), { method: "DELETE" }).then(function () {
+      d.sessions = (d.sessions || []).filter(function (s) { return s.id !== id; });
+      if (d.currentId === id) { d.currentId = null; d.messages = []; d.pdf = null; d.draft = ""; }
+      paintChatHistory();
+      if (state.view === "doubts") {
+        var main = document.getElementById("main");
+        if (main) paintDoubts(main);
+      }
+      toast("Doubt deleted.", "success");
+    }).catch(function (err) { toast(err.message, "error"); });
+  }
+
+  function renameDoubtSession(id) {
+    var found = (d.sessions || []).filter(function (s) { return s.id === id; })[0];
+    if (!found) return;
+    var next = window.prompt("Rename chat", found.title || "");
+    if (next === null) return;
+    next = next.trim().slice(0, 80);
+    if (!next) return;
+    api("/api/doubts/" + encodeURIComponent(id), { method: "PATCH", body: { title: next } }).then(function (data) {
+      found.title = (data.session && data.session.title) || next;
+      found.updated_at = new Date().toISOString();
+      paintChatHistory();
+      var titleEl = document.getElementById("doubt-title");
+      if (titleEl && d.currentId === id) titleEl.textContent = found.title;
+      toast("Chat renamed.", "success");
+    }).catch(function (err) { toast(err.message, "error"); });
+  }
+
+  function newDoubt() {
+    if (d.sending) return toast("Please wait for the current answer.", "");
+    d.currentId = null; d.messages = []; d.pdf = null; d.draft = "";
+    d.loaded = true;
+    d.autoOpened = true;
+    if (state.view !== "doubts") go("doubts");
+    else {
+      var main = document.getElementById("main");
+      if (main) paintDoubts(main);
+      paintChatHistory();
+      var inputEl = document.getElementById("doubt-input");
+      if (inputEl) inputEl.focus();
+    }
+  }
+
+  function messageHtml(m) {
+    var role = m.role === "assistant" ? "assistant" : "user";
+    var note = m.pdf_name ? '<div class="msg-pdf-note">' + icon("paperclip") + " " + esc(m.pdf_name) + "</div>" : "";
+    if (role === "assistant") {
+      return '<div class="msg assistant"><span class="msg-avatar" aria-hidden="true">' + icon("sparkles") + "</span>" +
+        '<div class="msg-body"><span class="msg-role">BunkProof Tutor</span><div class="msg-bubble">' + md(m.content) + note + "</div></div></div>";
+    }
+    return '<div class="msg user"><div class="msg-body"><div class="msg-bubble">' + md(m.content) + note + "</div></div></div>";
   }
 
   function paintDoubts(main) {
+    var hasChat = !!(d.currentId || d.messages.length);
+    var title = hasChat ? doubtSessionTitle() : "New chat";
     main.innerHTML =
-      '<div class="page-head"><div><h2 class="page-title">Doubts</h2><p class="page-sub">Ask anything. Attach a text PDF if you want help with its content. Your conversation stays here, so you can keep asking follow-up questions.</p></div>' +
-      '<button id="new-doubt" class="btn btn-primary" type="button">＋ New doubt</button></div>' +
-      '<div class="chat-layout">' +
-        '<aside class="card card-pad chat-side"><p class="section-title">Past doubts</p><div class="stack-list" id="doubt-sessions">' +
-          ((d.sessions || []).length ? d.sessions.map(function (s) {
-            return '<button type="button" class="item-row clickable' + (s.id === d.currentId ? " active" : "") + '" data-session="' + esc(s.id) + '">' +
-              '<span class="grow"><span class="item-title">' + esc(s.title) + '</span><span class="item-sub">' + (s.messages || []).length + ' messages · ' + esc(fmtDate(s.updated_at || s.created_at, true)) + "</span></span></button>";
-          }).join("") : '<p class="hint">No doubts yet. Ask your first question.</p>') +
-        "</div></aside>" +
-        '<section class="card chat-panel">' +
-          '<div class="chat-panel-head"><strong id="doubt-title">' + esc(doubtSessionTitle()) + '</strong>' +
-            (d.currentId ? '<button id="delete-doubt" class="btn btn-sm btn-danger" type="button">Delete</button>' : "") +
-          "</div>" +
-          '<div class="chat-messages" id="chat-messages">' +
-            (d.messages.length ? d.messages.map(function (m) {
-              var role = m.role === "assistant" ? "assistant" : "user";
-              return '<div class="msg ' + role + '"><span class="msg-role">' + (role === "assistant" ? "BunkProof Tutor" : "You") + '</span><div class="msg-bubble">' +
-                md(m.content) + (m.pdf_name ? '<div class="msg-pdf-note">📄 ' + esc(m.pdf_name) + "</div>" : "") + "</div></div>";
-            }).join("") :
-              emptyState("💬", "Ask your first doubt", "Type a question below. You can also attach a text PDF. Example: “Explain the water cycle in simple words.”", "")) +
-            (d.sending ? '<div class="msg assistant"><span class="msg-role">BunkProof Tutor</span><div class="msg-bubble typing" aria-label="Thinking"><i></i><i></i><i></i></div></div>' : "") +
-          "</div>" +
-          '<div class="chat-composer">' +
-            '<div class="composer-tools">' +
-              '<label class="btn btn-sm btn-secondary" for="doubt-pdf-input">' + (d.pdfBusy ? '<span class="spinner"></span> Reading PDF…' : "📎 Attach PDF") + "</label>" +
-              '<input id="doubt-pdf-input" type="file" accept="application/pdf,.pdf" hidden>' +
-              (d.pdf ? '<span class="pdf-chip"><span>📄 ' + esc(d.pdf.name) + " · " + d.pdf.text.length.toLocaleString() + ' chars</span><button id="remove-pdf" type="button" aria-label="Remove PDF">✕</button></span>' :
-                '<span class="hint">Optional: ask about a text PDF (up to 10 MB).</span>') +
+      '<div class="chat-view">' +
+        '<div class="chat-top">' +
+          '<div class="chat-top-left"><span class="chat-top-icon" aria-hidden="true">' + icon("chat") + "</span>" +
+            '<div><strong id="doubt-title">' + esc(title) + '</strong><small id="doubt-sub">' + (hasChat ? "BunkProof Tutor · PDF Q&A" : "Ask anything, get a clear answer") + "</small></div></div>" +
+          '<button id="chat-new-top" class="btn btn-sm btn-secondary" type="button">' + icon("plus") + " New chat</button>" +
+        "</div>" +
+        '<div class="chat-scroll" id="chat-messages">' +
+          (d.messages.length ? d.messages.map(messageHtml).join("") :
+            '<div class="chat-welcome">' +
+              '<div class="chat-welcome-icon" aria-hidden="true">' + icon("sparkles") + "</div>" +
+              "<h2>How can I help you study?</h2>" +
+              "<p>Ask any doubt in your own words. Attach a PDF if you want help with its content.</p>" +
+              '<div class="starter-pills">' + STARTERS.map(function (s) {
+                return '<button type="button" class="starter-pill" data-starter="' + esc(s) + '">' + esc(s) + "</button>";
+              }).join("") + "</div>" +
+            "</div>") +
+          (d.sending ? '<div class="msg assistant"><span class="msg-avatar" aria-hidden="true">' + icon("sparkles") + '</span><div class="msg-body"><span class="msg-role">BunkProof Tutor</span><div class="msg-bubble typing" aria-label="Thinking"><i></i><i></i><i></i></div></div></div>' : "") +
+        "</div>" +
+        '<div class="chat-composer-wrap">' +
+          '<div class="composer-box">' +
+            (d.pdf ? '<div class="composer-tools"><span class="pdf-chip">' + icon("paperclip") + "<span>" + esc(d.pdf.name) + " · " + d.pdf.text.length.toLocaleString() + ' characters</span><button id="remove-pdf" type="button" aria-label="Remove PDF">' + icon("x") + "</button></span></div>" : "") +
+            '<textarea id="doubt-input" rows="1" maxlength="2000" placeholder="Message BunkProof…" aria-label="Your doubt">' + esc(d.draft) + "</textarea>" +
+            '<div class="composer-bar">' +
+              '<div class="row" style="gap:8px">' +
+                '<label class="composer-attach" for="doubt-pdf-input">' + (d.pdfBusy ? '<span class="spinner"></span> Reading PDF…' : icon("paperclip") + "<span>Attach PDF</span>") + "</label>" +
+                '<input id="doubt-pdf-input" type="file" accept="application/pdf,.pdf" hidden>' +
+              "</div>" +
+              '<button id="doubt-send" class="composer-send" type="button"' + (d.sending ? " disabled" : "") + ">" +
+                (d.sending ? '<span class="spinner"></span> Sending' : icon("arrow-up") + "<span>Send</span>") + "</button>" +
             "</div>" +
-            '<div class="composer-row">' +
-              '<textarea id="doubt-input" rows="1" maxlength="2000" placeholder="Ask a doubt… (Shift+Enter for a new line)" aria-label="Your doubt">' + esc(d.draft) + "</textarea>" +
-              '<button id="doubt-send" class="btn btn-primary" type="button"' + (d.sending ? " disabled" : "") + ">" + (d.sending ? '<span class="spinner"></span> Sending' : "Send") + "</button>" +
-            "</div>" +
-            '<div id="doubt-error" class="form-error" role="alert" hidden style="margin:8px 0 0"></div>' +
           "</div>" +
-        "</section>" +
+          '<div id="doubt-error" class="form-error" role="alert" hidden style="margin:8px 0 0"></div>' +
+          '<p class="composer-foot">BunkProof AI can make mistakes. Check important facts.</p>' +
+        "</div>" +
       "</div>";
 
     var box = document.getElementById("chat-messages");
@@ -409,40 +589,15 @@
       resize();
     }
 
-    qsa("[data-session]", main).forEach(function (btn) {
+    qsa("[data-starter]", main).forEach(function (btn) {
       btn.addEventListener("click", function () {
-        if (d.sending) return toast("Please wait for the current answer.", "");
-        var id = btn.getAttribute("data-session");
-        var found = (d.sessions || []).filter(function (s) { return s.id === id; })[0];
-        if (!found) return;
-        d.currentId = id;
-        d.messages = found.messages || [];
-        d.pdf = null;
-        d.draft = "";
-        paintDoubts(main);
+        if (d.sending) return;
+        d.draft = btn.getAttribute("data-starter") || "";
+        sendDoubt();
       });
     });
-    var newBtn = document.getElementById("new-doubt");
-    if (newBtn) newBtn.addEventListener("click", function () {
-      if (d.sending) return toast("Please wait for the current answer.", "");
-      d.currentId = null; d.messages = []; d.pdf = null; d.draft = "";
-      paintDoubts(main);
-      var inputEl = document.getElementById("doubt-input");
-      if (inputEl) inputEl.focus();
-    });
-    var delBtn = document.getElementById("delete-doubt");
-    if (delBtn) delBtn.addEventListener("click", function () {
-      if (!d.currentId) return;
-      if (!window.confirm("Delete this doubt conversation? This cannot be undone.")) return;
-      var id = d.currentId;
-      delBtn.disabled = true;
-      api("/api/doubts/" + encodeURIComponent(id), { method: "DELETE" }).then(function () {
-        d.sessions = (d.sessions || []).filter(function (s) { return s.id !== id; });
-        d.currentId = null; d.messages = []; d.pdf = null; d.draft = "";
-        paintDoubts(main);
-        toast("Doubt deleted.", "success");
-      }).catch(function (err) { toast(err.message, "error"); delBtn.disabled = false; });
-    });
+    var newTop = document.getElementById("chat-new-top");
+    if (newTop) newTop.addEventListener("click", newDoubt);
     var fileInput = document.getElementById("doubt-pdf-input");
     if (fileInput) fileInput.addEventListener("change", function () {
       var file = fileInput.files && fileInput.files[0];
@@ -484,11 +639,14 @@
       d.sending = false;
       d.currentId = data.session_id;
       d.messages = data.messages || [];
+      if (data.title) {
+        var cur = (d.sessions || []).filter(function (s) { return s.id === data.session_id; })[0];
+        if (cur) cur.title = data.title;
+      }
       if (data.ai) setUsage(data.ai);
-      return api("/api/doubts").then(function (list) {
-        d.sessions = list.sessions || [];
-      }).catch(function () {}).then(function () {
+      return refreshDoubtList().catch(function () {}).then(function () {
         paintDoubts(main);
+        paintChatHistory();
         var inputEl = document.getElementById("doubt-input");
         if (inputEl) inputEl.focus();
       });
@@ -507,19 +665,23 @@
     title: "Doubts",
     render: function (main) {
       var qa = window.sessionStorage.getItem("bp_quick_ask");
-      if (qa) { d.draft = qa; window.sessionStorage.removeItem("bp_quick_ask"); }
-      if (!d.loaded) main.innerHTML = '<div class="loading-box"><span class="spinner"></span> Loading your doubts…</div>';
+      if (qa) {
+        window.sessionStorage.removeItem("bp_quick_ask");
+        d.currentId = null; d.messages = []; d.pdf = null; d.draft = qa; d.loaded = true;
+      }
+      if (!d.loaded && !qa) main.innerHTML = '<div class="loading-box"><span class="spinner"></span> Loading your doubts…</div>';
       return api("/api/doubts").then(function (data) {
         d.sessions = data.sessions || [];
         d.loaded = true;
-        if (!d.autoOpened) {
+        if (!d.autoOpened && !d.currentId && !qa) {
           d.autoOpened = true;
-          if (d.sessions.length && !d.currentId) {
+          if (d.sessions.length) {
             d.currentId = d.sessions[0].id;
             d.messages = d.sessions[0].messages || [];
           }
         }
         paintDoubts(main);
+        paintChatHistory();
       });
     }
   });
@@ -535,7 +697,7 @@
       return !query || (note.title + " " + note.content).toLowerCase().indexOf(query) !== -1;
     });
     if (!(n.notes || []).length) {
-      return '<div style="grid-column:1/-1">' + emptyState("📝", "No notes yet", "Write your first note on the left, or import a text PDF to turn it into an editable note.", "") + "</div>";
+      return '<div style="grid-column:1/-1">' + emptyState("notes", "No notes yet", "Write your first note on the left, or import a text PDF to turn it into an editable note.", "") + "</div>";
     }
     if (!list.length) return '<p class="hint" style="grid-column:1/-1">No notes match your search.</p>';
     return list.map(function (note) {
@@ -558,7 +720,7 @@
             '<div class="field"><label for="note-title">Title (optional)</label><input id="note-title" type="text" maxlength="100" placeholder="e.g. Cell division" value="' + esc(n.title) + '"></div>' +
             '<div class="field"><label for="note-content">Note</label><textarea id="note-content" rows="11" maxlength="20000" placeholder="Write or paste your notes here…">' + esc(n.content) + "</textarea></div>" +
             '<div class="row-wrap" style="margin-bottom:12px">' +
-              '<label class="btn btn-sm btn-secondary" for="note-pdf-input">' + (n.pdfBusy ? '<span class="spinner"></span> Reading PDF…' : "📄 Import PDF") + "</label>" +
+              '<label class="btn btn-sm btn-secondary" for="note-pdf-input">' + (n.pdfBusy ? '<span class="spinner"></span> Reading PDF…' : icon("file-text") + " Import PDF") + "</label>" +
               '<input id="note-pdf-input" type="file" accept="application/pdf,.pdf" hidden>' +
               '<span class="hint">Text PDFs up to 10 MB. The text is added to the note.</span>' +
             "</div>" +
@@ -698,14 +860,14 @@
             '<div class="field"><label for="fc-count">How many cards?</label><select id="fc-count"><option value="5"' + (f.count === "5" ? " selected" : "") + '>5 cards</option><option value="8"' + (f.count === "8" ? " selected" : "") + '>8 cards</option><option value="10"' + (f.count === "10" ? " selected" : "") + '>10 cards</option></select></div>' +
             '<div class="field"><label for="fc-notes">Your notes (optional)</label><textarea id="fc-notes" rows="4" maxlength="6000" placeholder="Paste notes here to make cards from your own material…">' + esc(f.notes) + "</textarea></div>" +
             '<div id="fc-error" class="form-error" role="alert" hidden></div>' +
-            '<button id="fc-generate" class="btn btn-primary btn-block" type="submit">✨ Generate flashcards</button>' +
+            '<button id="fc-generate" class="btn btn-primary btn-block" type="submit">' + icon("sparkles") + ' Generate flashcards</button>' +
             '<p class="hint" style="margin-top:8px">Uses 1 AI request. Results are saved to your account.</p>' +
           "</form>" +
           '<div class="card card-pad"><h3 class="section-title">Your sets (' + (f.sets || []).length + ')</h3><div class="set-list" id="fc-sets">' +
             ((f.sets || []).length ? f.sets.map(function (s) {
               return '<div class="row" style="align-items:stretch"><button type="button" class="item-row clickable grow' + (s.id === f.currentId ? " active" : "") + '" data-set="' + esc(s.id) + '">' +
                 '<span class="grow"><span class="item-title">' + esc(s.title) + '</span><span class="item-sub">' + (s.cards || []).length + " cards</span></span></button>" +
-                '<button type="button" class="icon-btn" data-del-set="' + esc(s.id) + '" title="Delete set" aria-label="Delete set" style="color:#c53048">🗑</button></div>';
+                '<button type="button" class="icon-btn" data-del-set="' + esc(s.id) + '" title="Delete set" aria-label="Delete set" style="color:#c53048">' + icon("trash") + '</button></div>';
             }).join("") : '<p class="hint">No flashcard sets yet. Generate your first one.</p>') +
           "</div></div>" +
         "</section>" +
@@ -720,13 +882,13 @@
                     '<div class="flashcard-face flashcard-back"><small>Answer</small><p>' + esc(card.back) + "</p></div>" +
                   "</div>" +
                 "</div>" +
-                '<div class="flashcard-controls"><button id="fc-prev" class="btn btn-secondary btn-sm" type="button">← Previous</button>' +
+                '<div class="flashcard-controls"><button id="fc-prev" class="btn btn-secondary btn-sm" type="button">Previous</button>' +
                   '<span class="card-count">' + (f.index + 1) + " of " + cards.length + '</span>' +
-                  '<button id="fc-next" class="btn btn-secondary btn-sm" type="button">Next →</button></div>' +
+                  '<button id="fc-next" class="btn btn-secondary btn-sm" type="button">Next</button></div>' +
                 '<button id="fc-flip" class="btn btn-ghost btn-sm" type="button">Flip card</button>' +
               "</div>" +
             "</div>" :
-            emptyState("🃏", "No flashcards to show", "Generate a set on the left. Keep the topic small, like “Parts of a plant cell”, for better cards.", "")) +
+            emptyState("cards", "No flashcards to show", "Generate a set on the left. Keep the topic small, like “Parts of a plant cell”, for better cards.", "")) +
         "</section>" +
       "</div>";
 
@@ -841,7 +1003,7 @@
             ["5", "8", "10"].map(function (x) { return '<option value="' + x + '"' + (q.count === x ? " selected" : "") + ">" + x + " questions</option>"; }).join("") +
           "</select></div></div>" +
           '<div id="quiz-error" class="form-error" role="alert" hidden></div>' +
-          '<button id="quiz-generate" class="btn btn-primary btn-block" type="submit">✨ Generate quiz</button>' +
+          '<button id="quiz-generate" class="btn btn-primary btn-block" type="submit">' + icon("sparkles") + ' Generate quiz</button>' +
           '<p class="hint" style="margin-top:10px">Uses 1 AI request. Take the quiz to update your Weak Topic Map.</p>' +
         "</form></div>";
       var topicEl = document.getElementById("quiz-topic");
@@ -905,10 +1067,10 @@
             return '<label class="option' + (selected === idx ? " selected" : "") + '"><input type="radio" name="quiz-option" value="' + idx + '"' + (selected === idx ? " checked" : "") + '><span class="option-letter">' + "ABCD"[idx] + '</span><span>' + esc(opt) + "</span></label>";
           }).join("") +
         "</div>" +
-        '<div class="quiz-nav"><button id="quiz-back" class="btn btn-secondary" type="button"' + (index === 0 ? " disabled" : "") + ">← Back</button>" +
+        '<div class="quiz-nav"><button id="quiz-back" class="btn btn-secondary" type="button"' + (index === 0 ? " disabled" : "") + ">Back</button>" +
           (index === total - 1 ?
             '<button id="quiz-submit" class="btn btn-primary" type="button"' + (selected === undefined ? " disabled" : "") + ">Submit quiz</button>" :
-            '<button id="quiz-next" class="btn btn-primary" type="button"' + (selected === undefined ? " disabled" : "") + ">Next →</button>") +
+            '<button id="quiz-next" class="btn btn-primary" type="button"' + (selected === undefined ? " disabled" : "") + ">Next</button>") +
         "</div>" +
         '<div id="quiz-error" class="form-error" role="alert" hidden style="margin-top:10px"></div>' +
       "</div></div>";
@@ -967,7 +1129,7 @@
           '<div class="page-head"><div><h2 class="page-title">Weak Topic Map</h2><p class="page-sub">See which topics are strong and which need revision. The map uses your quiz and Quiz Battle mistakes.</p></div>' +
           '<button id="weak-take-quiz" class="btn btn-primary" type="button">Take a quiz</button></div>';
         if (!topics.length) {
-          main.innerHTML = head + emptyState("🗺️", "No topic data yet", "Take a quiz or finish a Quiz Battle. Wrong answers turn red on your map, and the map gets greener as you improve.", '<button id="weak-empty-quiz" class="btn btn-primary" type="button">Take your first quiz</button>');
+          main.innerHTML = head + emptyState("map", "No topic data yet", "Take a quiz or finish a Quiz Battle. Wrong answers turn red on your map, and the map gets greener as you improve.", '<button id="weak-empty-quiz" class="btn btn-primary" type="button">Take your first quiz</button>');
           var b1 = document.getElementById("weak-take-quiz");
           var b2 = document.getElementById("weak-empty-quiz");
           if (b1) b1.addEventListener("click", function () { go("quizzes"); });
@@ -975,9 +1137,9 @@
           return;
         }
         var summaryHtml = '<div class="card card-pad" style="margin-bottom:16px"><div class="between"><div class="row-wrap">' +
-          '<span class="badge badge-red">● ' + summary.red + " needs work</span>" +
-          '<span class="badge badge-yellow">● ' + summary.yellow + " getting there</span>" +
-          '<span class="badge badge-green">● ' + summary.green + " strong</span></div>" +
+          '<span class="badge badge-red">' + icon("alert") + " " + summary.red + " needs work</span>" +
+          '<span class="badge badge-yellow">' + icon("clock") + " " + summary.yellow + " getting there</span>" +
+          '<span class="badge badge-green">' + icon("check") + " " + summary.green + " strong</span></div>" +
           '<div class="legend"><span class="legend-item"><i class="legend-dot dot-red"></i> Below 50%</span><span class="legend-item"><i class="legend-dot dot-yellow"></i> 50–79%</span><span class="legend-item"><i class="legend-dot dot-green"></i> 80% and above</span></div>' +
           '</div><p class="hint" style="margin-top:10px">Based on your latest ' + (summary.attempts || 0) + ' quiz attempt' + (summary.attempts === 1 ? "" : "s") + '. Red topics are the best place to start.</p></div>';
         var cards = topics.map(function (t) {
@@ -1076,7 +1238,7 @@
     main.innerHTML =
       '<div class="bento-wrap">' +
         '<div class="bento-head">' +
-          '<div><p class="bento-greeting">Hey ' + esc(name) + ' 👋</p><h2 class="bento-title">Study tools</h2></div>' +
+          '<div><p class="bento-greeting">Hey ' + esc(name) + '</p><h2 class="bento-title">Study tools</h2></div>' +
           '<div class="filter-pills">' +
             ["All", "Recently Used", "Exam Prep", "Daily Life", "Coding"].map(function (p) {
               return '<button class="filter-pill' + (p === filter ? " active" : "") + '" data-filter="' + esc(p) + '" type="button">' + esc(p) + '</button>';
@@ -1120,6 +1282,18 @@
     qsa(".nav-item").forEach(function (btn) {
       btn.addEventListener("click", function () { go(btn.getAttribute("data-view")); });
     });
+    var newChatBtn = document.getElementById("new-chat-btn");
+    if (newChatBtn) newChatBtn.addEventListener("click", newDoubt);
+    var historyBox = document.getElementById("chat-history");
+    if (historyBox) historyBox.addEventListener("click", function (event) {
+      var renameBtn = event.target.closest("[data-rename-chat]");
+      if (renameBtn) { renameDoubtSession(renameBtn.getAttribute("data-rename-chat")); return; }
+      var delBtn = event.target.closest("[data-delete-chat]");
+      if (delBtn) { deleteDoubtSession(delBtn.getAttribute("data-delete-chat")); return; }
+      var openBtn = event.target.closest("[data-open-chat]");
+      if (openBtn) openDoubtSession(openBtn.getAttribute("data-open-chat"));
+    });
+
     var menuBtn = document.getElementById("menu-btn");
     var closeBtn = document.getElementById("sidebar-close");
     var overlay = document.getElementById("sidebar-overlay");
@@ -1173,6 +1347,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initShell();
     refreshSession().catch(function () {});
+    refreshDoubtList().catch(function () {});
     window.addEventListener("hashchange", function () {
       var hash = (window.location.hash || "").replace(/^#/, "");
       if (views[hash] && hash !== state.view) go(hash);

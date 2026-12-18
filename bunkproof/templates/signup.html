@@ -3,10 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F4F5F7">
+  <meta name="theme-color" content="#F8FAFC">
   <meta name="description" content="BunkProof is your student study hub: doubts, notes, quizzes, exam plans, viva practice, attendance calculator and more.">
   <title>BunkProof — Sign Up or Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
 </head>
 <body class="signup-body">
   <main class="signup-wrap">
@@ -18,20 +23,20 @@
       <h1>Everything you need to study, in one place.</h1>
       <p class="hero-text">Ask doubts, make notes, practice quizzes, plan for exams and check if you can bunk. Built for students.</p>
       <ul class="feature-list">
-        <li><span>💬</span> Doubt chat with PDF support</li>
-        <li><span>📝</span> Notes, flashcards and quizzes</li>
-        <li><span>🚨</span> Exam Rescue daily study plans</li>
-        <li><span>⚔️</span> Quiz Battles with a live leaderboard</li>
-        <li><span>🎓</span> Strict Viva Simulator with scores</li>
-        <li><span>🗺️</span> Weak Topic Map from your mistakes</li>
-        <li><span>🧩</span> Flowchart maker and Code Builder</li>
-        <li><span>📊</span> "Can I bunk?" attendance calculator</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span> Doubt chat with PDF support</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span> Notes, flashcards and quizzes</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="3"/></svg></span> Exam Rescue daily study plans</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg></span> Quiz Battles with a live leaderboard</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg></span> Strict Viva Simulator with scores</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span> Weak Topic Map from your mistakes</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4M8.6 13.3l6.8 4"/></svg></span> Flowchart maker and Code Builder</li>
+        <li><span class="feat-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-8"/></svg></span> "Can I bunk?" attendance calculator</li>
       </ul>
     </section>
 
     <section class="signup-card card">
       {% if join_code %}
-      <div class="join-banner">⚔️ You were invited to a Quiz Battle. Create an account to join battle <strong>{{ join_code }}</strong>.</div>
+      <div class="join-banner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg> You were invited to a Quiz Battle. Create an account to join battle <strong>{{ join_code }}</strong>.</div>
       {% endif %}
       <div class="auth-tabs" role="tablist" aria-label="Account access">
         <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="true">Sign Up</button>

@@ -7,7 +7,7 @@
   var esc = BP.esc, api = BP.api, toast = BP.toast, go = BP.go, md = BP.md, setUsage = BP.setUsage,
     setBusy = BP.setBusy, showError = BP.showError, fmtDate = BP.fmtDate, fmtDayLabel = BP.fmtDayLabel,
     timeLeft = BP.timeLeft, emptyState = BP.emptyState, uploadPdf = BP.uploadPdf, copyText = BP.copyText,
-    resultItemHtml = BP.resultItemHtml, registerView = BP.registerView;
+    resultItemHtml = BP.resultItemHtml, registerView = BP.registerView, icon = BP.icon;
   function el(id) { return document.getElementById(id); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function dateInputValue(date) {
@@ -67,12 +67,12 @@
           '<div class="field"><label for="exam-hours">Study time</label><select id="exam-hours">' + hoursOptions + "</select></div></div>" +
           '<div class="field"><label for="exam-syllabus">Syllabus</label><textarea id="exam-syllabus" rows="8" maxlength="4000" placeholder="List your chapters or topics, one per line…">' + esc(ex.syllabus) + "</textarea></div>" +
           '<div id="exam-error" class="form-error" role="alert" hidden></div>' +
-          '<button id="exam-generate" class="btn btn-primary btn-block" type="submit">✨ Build my daily plan</button>' +
+          '<button id="exam-generate" class="btn btn-primary btn-block" type="submit">' + icon("sparkles") + ' Build my daily plan</button>' +
           '<p class="hint" style="margin-top:8px">Plans exams in the next 30 days. Uses 1 AI request. You can tick off tasks as you study.</p>' +
         "</form>" +
         '<section class="stack" id="exam-plans">' +
           (ex.plans === null ? '<div class="loading-box"><span class="spinner"></span> Loading your plans…</div>' :
-            !ex.plans.length ? emptyState("🚨", "No exam plans yet", "Add your exam date and syllabus on the left. Your daily plan will appear here and stay saved for revision.", "") :
+            !ex.plans.length ? emptyState("exam", "No exam plans yet", "Add your exam date and syllabus on the left. Your daily plan will appear here and stay saved for revision.", "") :
             ex.plans.map(planHtml).join("")) +
         "</section>" +
       "</div>";
@@ -151,7 +151,7 @@
       main.innerHTML =
         '<div class="page-head"><div><h2 class="page-title">Viva Simulator</h2><p class="page-sub">Face a strict examiner. Answer out loud in your head, then type your answer. The examiner asks follow-up questions and gives you a score at the end.</p></div></div>' +
         '<div class="viva-shell"><form class="card card-pad" id="viva-form" novalidate>' +
-          '<h3 class="section-title">🎓 Start a viva</h3>' +
+          '<h3 class="section-title">' + icon("cap") + ' Start a viva</h3>' +
           '<p class="muted">Pick a subject you are revising. The examiner tests real understanding, not just definitions.</p>' +
           '<div class="field"><label for="viva-subject">Subject</label><input id="viva-subject" type="text" maxlength="100" placeholder="e.g. Data Structures, Organic Chemistry" value="' + esc(v.subject) + '"></div>' +
           '<div class="field"><label for="viva-count">Number of questions</label><select id="viva-count">' +
@@ -284,7 +284,7 @@
   function leaderboardHtml(board) {
     if (!board || !board.length) return '<p class="hint">No players yet. Be the first to join.</p>';
     return board.map(function (p) {
-      var medal = p.rank === 1 ? "🥇" : p.rank === 2 ? "🥈" : p.rank === 3 ? "🥉" : "#" + p.rank;
+      var medal = "#" + p.rank;
       return '<div class="lb-row' + (p.is_me ? " me" : "") + '"><div class="lb-rank">' + medal + "</div>" +
         '<div class="lb-name">' + esc(p.name) + (p.is_me ? " (you)" : "") + "<small>" + (p.completed ? p.correct + " of " + p.total + " correct" : "Playing…") + "</small></div>" +
         '<div class="lb-score">' + (p.completed ? p.score + " / " + p.total : "—") + "</div></div>";
@@ -320,7 +320,7 @@
         '<div class="page-head"><div><h2 class="page-title">Quiz Battle</h2><p class="page-sub">Create a quiz on any topic, share one link, and race your friends on a live leaderboard. Everyone answers the same questions.</p></div></div>' +
         '<div class="battle-shell stack">' +
           '<form class="card card-pad" id="battle-form" novalidate>' +
-            '<h3 class="section-title">⚔️ Create a battle</h3>' +
+            '<h3 class="section-title">' + icon("battle") + ' Create a battle</h3>' +
             '<p class="muted">You choose the topic and number of questions. BunkProof writes the quiz once. Your friends only need the link and a free account.</p>' +
             '<div class="form-row"><div class="field"><label for="battle-topic">Topic</label><input id="battle-topic" type="text" maxlength="100" placeholder="e.g. Indian Constitution, Calculus basics" value="' + esc(b.topic) + '"></div>' +
             '<div class="field"><label for="battle-count">Questions</label><select id="battle-count">' + ["5", "8", "10"].map(function (x) { return '<option value="' + x + '"' + (b.count === x ? " selected" : "") + ">" + x + " questions</option>"; }).join("") + "</select></div></div>" +
@@ -397,7 +397,7 @@
     } else {
       var questions = b.questions || bt.questions || [];
       if (!questions.length) {
-        content = '<div class="card card-pad">' + emptyState("⚠️", "Questions are not available", "Reload this page. If the problem continues, ask the host for a new battle link.", "") + "</div>";
+        content = '<div class="card card-pad">' + emptyState("alert", "Questions are not available", "Reload this page. If the problem continues, ask the host for a new battle link.", "") + "</div>";
       } else {
         var qi = b.index, qn = questions.length, question = questions[qi], selected = b.answers[qi];
         content =
@@ -411,9 +411,9 @@
               }).join("") +
             "</div>" +
             '<div id="battle-error" class="form-error" role="alert" hidden style="margin-bottom:10px"></div>' +
-            '<div class="quiz-nav"><button id="battle-prev" class="btn btn-secondary" type="button"' + (qi === 0 ? " disabled" : "") + ">← Back</button>" +
+            '<div class="quiz-nav"><button id="battle-prev" class="btn btn-secondary" type="button"' + (qi === 0 ? " disabled" : "") + ">Back</button>" +
               (qi === qn - 1 ? '<button id="battle-submit" class="btn btn-primary" type="button"' + (selected === undefined ? " disabled" : "") + ">Submit to leaderboard</button>" :
-                '<button id="battle-next" class="btn btn-primary" type="button"' + (selected === undefined ? " disabled" : "") + ">Next →</button>") +
+                '<button id="battle-next" class="btn btn-primary" type="button"' + (selected === undefined ? " disabled" : "") + ">Next</button>") +
             "</div>" +
           "</div>";
       }
@@ -421,7 +421,7 @@
 
     main.innerHTML =
       '<div class="battle-shell">' +
-        '<div class="share-box"><div class="share-top"><div><span class="badge badge-indigo">⚔️ Quiz Battle</span><h2 style="margin:7px 0 2px;font-size:1.35rem">' + esc(bt.topic) + '</h2><p class="hint mb-0">Host: ' + esc(bt.host_name) + " · " + bt.question_count + " questions</p></div>" +
+        '<div class="share-box"><div class="share-top"><div><span class="badge badge-indigo">' + icon("battle") + ' Quiz Battle</span><h2 style="margin:7px 0 2px;font-size:1.35rem">' + esc(bt.topic) + '</h2><p class="hint mb-0">Host: ' + esc(bt.host_name) + " · " + bt.question_count + " questions</p></div>" +
           '<div class="code-badge" title="Battle code">' + esc(code) + "</div></div>" +
           '<label class="field-label" for="battle-link">Share this link with friends</label><div class="share-link-row"><input id="battle-link" type="text" readonly value="' + esc(link) + '" aria-label="Share link">' +
           '<button id="battle-copy" class="btn btn-primary" type="button">Copy link</button></div>' +
@@ -568,21 +568,21 @@
             '<h3 class="section-title">Describe a process</h3>' +
             '<div class="field"><label for="flow-prompt">What should the flowchart show?</label><textarea id="flow-prompt" rows="6" maxlength="2000" placeholder="e.g. How a student borrows a library book: check ID, search catalog, if available issue the book, else reserve it…">' + esc(fl.prompt) + "</textarea></div>" +
             '<div id="flow-error" class="form-error" role="alert" hidden></div>' +
-            '<button id="flow-generate" class="btn btn-primary btn-block" type="submit">✨ Make flowchart</button>' +
+            '<button id="flow-generate" class="btn btn-primary btn-block" type="submit">' + icon("sparkles") + ' Make flowchart</button>' +
             '<p class="hint" style="margin-top:8px">Uses 1 AI request. Steps and Yes/No branches work best.</p>' +
           "</form>" +
           '<div class="card card-pad"><h3 class="section-title">Your flowcharts (' + (fl.charts || []).length + ')</h3><div class="set-list" id="flow-list">' +
             ((fl.charts || []).length ? fl.charts.map(function (c) {
               return '<div class="row" style="align-items:stretch"><button type="button" class="item-row clickable grow' + (c.id === fl.currentId ? " active" : "") + '" data-chart="' + esc(c.id) + '"><span class="grow"><span class="item-title">' + esc(c.title) + '</span><span class="item-sub">' + esc(fmtDate(c.created_at, true)) + "</span></span></button>" +
-                '<button type="button" class="icon-btn" data-del-chart="' + esc(c.id) + '" title="Delete flowchart" aria-label="Delete flowchart" style="color:#c53048">🗑</button></div>';
+                '<button type="button" class="icon-btn" data-del-chart="' + esc(c.id) + '" title="Delete flowchart" aria-label="Delete flowchart" style="color:#c53048">' + icon("trash") + '</button></div>';
             }).join("") : '<p class="hint">No flowcharts yet.</p>') +
           "</div></div>" +
         "</section>" +
         "<section>" +
-          (!chart ? emptyState("🧩", "No flowchart yet", "Describe a process on the left, like “How a bill becomes a law” or “Return process for an online order”.", "") :
+          (!chart ? emptyState("flow", "No flowchart yet", "Describe a process on the left, like “How a bill becomes a law” or “Return process for an online order”.", "") :
             '<div class="card card-pad"><div class="project-head"><div><h3>' + esc(chart.title) + '</h3><p class="project-summary">' + esc(chart.prompt) + "</p></div>" +
-              '<div class="row-wrap"><a class="btn btn-sm btn-primary" href="/api/flowcharts/' + encodeURIComponent(chart.id) + '/download" download>⬇ Download .mmd</a>' +
-              '<button id="flow-svg" class="btn btn-sm btn-secondary" type="button" disabled>⬇ Download .svg</button></div></div>' +
+              '<div class="row-wrap"><a class="btn btn-sm btn-primary" href="/api/flowcharts/' + encodeURIComponent(chart.id) + '/download" download>' + icon("download") + ' Download .mmd</a>' +
+              '<button id="flow-svg" class="btn btn-sm btn-secondary" type="button" disabled>' + icon("download") + ' Download .svg</button></div></div>' +
               '<div class="mermaid-wrap" id="mermaid-wrap"><div class="diagram-status">Diagram preview</div></div>' +
               '<div class="code-block" style="margin-top:12px"><div class="code-head"><strong>Mermaid code</strong><div class="code-actions"><button class="code-btn" id="flow-copy" type="button">Copy code</button></div></div><pre class="code-pre">' + esc(chart.mermaid) + "</pre></div>" +
             "</div>") +
@@ -687,20 +687,20 @@
             '<h3 class="section-title">Describe a project</h3>' +
             '<div class="field"><label for="cb-description">What should it do?</label><textarea id="cb-description" rows="7" maxlength="3000" placeholder="e.g. A Flask to-do list with SQLite, add and delete tasks, and a clean mobile page. Keep it small.">' + esc(cb.description) + "</textarea></div>" +
             '<div id="cb-error" class="form-error" role="alert" hidden></div>' +
-            '<button id="cb-generate" class="btn btn-primary btn-block" type="submit">✨ Build my project</button>' +
+            '<button id="cb-generate" class="btn btn-primary btn-block" type="submit">' + icon("sparkles") + ' Build my project</button>' +
             '<p class="hint" style="margin-top:8px">May take 20–60 seconds. Uses 1 AI request. Small projects work best (3–10 files).</p>' +
           "</form>" +
           '<div class="card card-pad"><h3 class="section-title">Your projects (' + (cb.projects || []).length + ')</h3><div class="set-list" id="cb-list">' +
             ((cb.projects || []).length ? cb.projects.map(function (p) {
               return '<div class="row" style="align-items:stretch"><button type="button" class="item-row clickable grow' + (p.id === cb.currentId ? " active" : "") + '" data-project="' + esc(p.id) + '"><span class="grow"><span class="item-title">' + esc(p.title) + '</span><span class="item-sub">' + (p.files || []).length + " files · " + esc(fmtDate(p.created_at, true)) + "</span></span></button>" +
-                '<button type="button" class="icon-btn" data-del-project="' + esc(p.id) + '" title="Delete project" aria-label="Delete project" style="color:#c53048">🗑</button></div>';
+                '<button type="button" class="icon-btn" data-del-project="' + esc(p.id) + '" title="Delete project" aria-label="Delete project" style="color:#c53048">' + icon("trash") + '</button></div>';
             }).join("") : '<p class="hint">No projects yet.</p>') +
           "</div></div>" +
         "</section>" +
         "<section>" +
-          (!project ? emptyState("🛠️", "No project yet", "Describe a small complete project on the left. Example: “A weather lookup page with HTML, CSS and JavaScript using a free weather API.”", "") :
+          (!project ? emptyState("code", "No project yet", "Describe a small complete project on the left. Example: “A weather lookup page with HTML, CSS and JavaScript using a free weather API.”", "") :
             '<div class="card card-pad"><div class="project-head"><div><h3>' + esc(project.title) + '</h3><p class="project-summary">' + esc(project.description) + "</p></div>" +
-              '<div class="row-wrap"><a class="btn btn-sm btn-primary" href="/api/code-projects/' + encodeURIComponent(project.id) + '/download" download>⬇ Download ZIP</a></div></div>' +
+              '<div class="row-wrap"><a class="btn btn-sm btn-primary" href="/api/code-projects/' + encodeURIComponent(project.id) + '/download" download>' + icon("download") + ' Download ZIP</a></div></div>' +
               '<p class="file-count">' + files.length + " files · includes README.md · zip downloads with folders</p>" +
               '<div class="file-layout"><div class="file-list" id="cb-files">' +
                 files.map(function (file) { return '<button type="button" class="file-item' + (active && file.path === active.path ? " active" : "") + '" data-file="' + esc(file.path) + '">' + esc(file.path) + "</button>"; }).join("") +
@@ -826,7 +826,7 @@
         "</form>" +
         "<section>" +
           (!at.courses ? '<div class="loading-box"><span class="spinner"></span> Loading courses…</div>' :
-            !at.courses.length ? emptyState("📊", "No courses yet", "Add a course on the left. Example: attended 16 of 20 classes, 75% required. BunkProof will tell you if you can bunk the next class.", "") :
+            !at.courses.length ? emptyState("chart", "No courses yet", "Add a course on the left. Example: attended 16 of 20 classes, 75% required. BunkProof will tell you if you can bunk the next class.", "") :
             '<div class="course-grid">' + cards + "</div>") +
         "</section>" +
       "</div>";
@@ -1026,7 +1026,7 @@
       '<div class="page-head"><div><h2 class="page-title">Pomodoro &amp; Deadlines</h2><p class="page-sub">Focus in 25-minute sprints, then track every assignment deadline in one place. The timer keeps running while you move around BunkProof.</p></div></div>' +
       '<div class="planner-grid">' +
         '<section class="card pomo-card">' +
-          '<h3 class="section-title">🍅 Pomodoro timer</h3>' +
+          '<h3 class="section-title">' + icon("timer") + ' Pomodoro timer</h3>' +
           '<div class="pomo-modes" role="tablist">' + pomo.modes.map(function (m) { return '<button type="button" class="pomo-mode' + (pomo.mode === m.id ? " active" : "") + '" data-pomo-mode="' + m.id + '">' + esc(m.label) + "</button>"; }).join("") + "</div>" +
           '<div class="pomo-time" id="pomo-time" aria-live="off">' + pomoTimeText() + "</div>" +
           '<div class="pomo-state" id="pomo-state"></div>' +
@@ -1047,7 +1047,7 @@
           "</form>" +
           '<div class="between" style="margin-bottom:10px"><h3 class="section-title mb-0">Deadlines (' + openCount + " open)</h3><span class=\"hint\">" + (rows.length - openCount) + " completed</span></div>" +
           (pl.assignments === null ? '<div class="loading-box"><span class="spinner"></span> Loading deadlines…</div>' :
-            !rows.length ? emptyState("📅", "No deadlines yet", "Add your next assignment or test on the left. Overdue work turns red and work due within a day turns amber.", "") :
+            !rows.length ? emptyState("timer", "No deadlines yet", "Add your next assignment or test on the left. Overdue work turns red and work due within a day turns amber.", "") :
             '<div class="stack-list" id="asg-list">' + rows.map(assignmentRowHtml).join("") + "</div>") +
         "</section>" +
       "</div>";
