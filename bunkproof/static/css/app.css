@@ -162,7 +162,14 @@ input::placeholder, textarea::placeholder { color: #9aa0b8; }
 .signup-card h2 { font-size: 1.5rem; margin-bottom: 6px; letter-spacing: -0.02em; }
 .signup-card form { margin-top: 18px; }
 .signup-card input { min-height: 48px; font-size: 1rem; }
-.signup-foot { font-size: 0.8rem; color: var(--muted); margin: 14px 0 0; }
+.signup-foot { font-size: 0.85rem; color: var(--muted); margin: 16px 0 0; text-align: center; }
+.auth-tabs { display: flex; gap: 4px; background: #eef0f6; border: 1px solid var(--line); padding: 4px; border-radius: 12px; margin-bottom: 18px; }
+.auth-tab { flex: 1; border: 0; background: transparent; padding: 9px 12px; border-radius: 9px; font-weight: 700; font-size: 0.9rem; color: #5a6179; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.auth-tab:hover { color: var(--ink); }
+.auth-tab.active { background: #fff; color: #0B5394; box-shadow: 0 2px 8px rgba(20, 35, 70, 0.1); }
+.auth-link { border: 0; background: transparent; padding: 0; color: #1D5BFF; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.auth-link:hover { color: #0B5394; }
+.signup-card .field[hidden], .signup-card .hint[hidden] { display: none; }
 .join-banner { background: var(--yellow-soft); color: #7a4708; border: 1px solid #f3d8a8; padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 14px; }
 .error-body { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 .error-card { max-width: 460px; padding: 30px; text-align: center; }

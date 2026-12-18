@@ -1,4 +1,4 @@
-"""Account session helpers. There is no login page: one account is created per device."""
+"""Account session helpers."""
 from functools import wraps
 
 from flask import current_app, g, jsonify, session
@@ -43,7 +43,7 @@ def login_required(view):
             )
         user = get_current_user()
         if not user:
-            raise ApiError("Please create your free account first.", 401, "auth")
+            raise ApiError("Please sign in to continue.", 401, "auth")
         g.user = user
         return view(*args, **kwargs)
 

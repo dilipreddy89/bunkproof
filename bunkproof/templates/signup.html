@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F4F5F7">
   <meta name="description" content="BunkProof is your student study hub: doubts, notes, quizzes, exam plans, viva practice, attendance calculator and more.">
-  <title>Create your BunkProof account</title>
+  <title>BunkProof — Sign Up or Sign In</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="signup-body">
@@ -33,13 +33,17 @@
       {% if join_code %}
       <div class="join-banner">⚔️ You were invited to a Quiz Battle. Create an account to join battle <strong>{{ join_code }}</strong>.</div>
       {% endif %}
-      <h2>Create your account</h2>
-      <p class="muted">Create it once. BunkProof keeps you signed in on this device.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Account access">
+        <button type="button" class="auth-tab" data-auth-mode="signup" role="tab" aria-selected="true">Sign Up</button>
+        <button type="button" class="auth-tab" data-auth-mode="login" role="tab" aria-selected="false">Sign In</button>
+      </div>
+      <h2 id="auth-heading">Create your account</h2>
+      <p class="muted" id="auth-sub">Create it once. BunkProof keeps you signed in on this device.</p>
       <form id="signup-form" novalidate>
         <input type="hidden" id="signup-next" value="{{ next_url }}">
-        <div class="field">
+        <div class="field" id="name-field">
           <label for="signup-name">Your name</label>
-          <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Asha" required>
+          <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Asha">
         </div>
         <div class="field">
           <label for="signup-email">Email</label>
@@ -48,19 +52,20 @@
         <div class="field">
           <label for="signup-password">Password</label>
           <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required>
-          <p class="hint">Use 8 or more characters. Your password is stored only as a secure hash.</p>
+          <p class="hint" id="password-hint">Use 8 or more characters. Your password is stored only as a secure hash.</p>
         </div>
         <div id="signup-error" class="form-error" role="alert" hidden></div>
         <button id="signup-submit" type="submit" class="btn btn-primary btn-block">Create account and continue</button>
       </form>
-      <p class="signup-foot">Already have an account? Open BunkProof on the same browser where you created it. There is no separate login page.</p>
+      <p class="signup-foot" id="auth-switch">Already have an account? <button type="button" class="auth-link" data-auth-mode="login">Sign In</button></p>
     </section>
   </main>
   <script>
     window.BUNKPROOF = {
       csrf_token: {{ csrf_token|tojson }},
       next_url: {{ next_url|tojson }},
-      join_code: {{ join_code|tojson }}
+      join_code: {{ join_code|tojson }},
+      auth_mode: {{ (auth_mode or 'signup')|tojson }}
     };
   </script>
   <script src="{{ url_for('static', filename='js/signup.js') }}" defer></script>

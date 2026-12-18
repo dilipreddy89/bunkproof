@@ -1,9 +1,9 @@
-"""Account creation and session endpoints. There is no login page by design."""
+"""Account creation, login and session endpoints."""
 import re
 
 from flask import Blueprint, current_app, jsonify, request, session
 
-from ..auth import get_current_user, hash_password
+from ..auth import get_current_user, hash_password, verify_password
 from ..errors import ApiError, DuplicateEmailError
 from ..utils import EMAIL_RE, json_body, new_id, now_iso, public_user
 
@@ -64,7 +64,7 @@ def signup():
         created = store.create_user(user_row)
     except DuplicateEmailError as exc:
         raise ApiError(
-            "An account with this email already exists. If it is yours, use the device where you are already signed in.",
+            "Email already registered — switch to Sign In.",
             409,
             "email_taken",
         ) from exc
@@ -74,6 +74,34 @@ def signup():
     session.permanent = True
     token = current_app.extensions["ensure_csrf_token"]()
     return jsonify(user=public_user(created), csrf_token=token), 201
+
+
+@auth_bp.post("/api/auth/login")
+def login():
+    store = current_app.extensions.get("store")
+    if store is None:
+        raise ApiError(
+            "BunkProof is not connected to its database yet. The site owner must add the Supabase keys.",
+            503,
+            "setup",
+        )
+    data = json_body()
+    email = data.get("email")
+    password = data.get("password")
+    if not isinstance(email, str) or not isinstance(password, str) or not email.strip() or not password:
+        raise ApiError("Please enter your email and password.", 400, "validation")
+    email = email.strip().lower()
+    if not EMAIL_RE.fullmatch(email):
+        raise ApiError("Invalid email or password.", 401, "invalid_credentials")
+    user = store.get_user_by_email(email)
+    if not user or not user.get("password_hash") or not verify_password(user["password_hash"], password):
+        raise ApiError("Invalid email or password.", 401, "invalid_credentials")
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session.permanent = True
+    token = current_app.extensions["ensure_csrf_token"]()
+    return jsonify(user=public_user(user), csrf_token=token)
 
 
 @auth_bp.post("/api/auth/logout")
